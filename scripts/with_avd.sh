@@ -77,7 +77,7 @@ snooze_notifications() {
       case "$key" in
         *\|*\|*\|*)
           "$ADB" -s "$SERIAL" shell "cmd notification snooze --for 86400000 '$key'" \
-            >/dev/null 2>&1 || true
+            </dev/null >/dev/null 2>&1 || true
           ;;
       esac
     done

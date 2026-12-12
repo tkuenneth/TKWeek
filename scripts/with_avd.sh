@@ -10,6 +10,7 @@ boot may take. EMULATOR_LOG names a file that receives the emulator's own output
 EMULATOR_ARGS adds flags to the emulator command line, split on spaces, for the ones that can only
 be given at startup such as -camera-back. HIDE_ERROR_DIALOGS=1 keeps the system's crash and ANR
 dialogs off the screen while the command runs, which matters when it captures screenshots.
+Every emulator is woken and taken past its lock screen, which a cold boot can leave over every app.
 Every emulator starts in its natural orientation: the virtual accelerometer is reset to upright and
 any rotation lock a previous run left behind is cleared, because a sideways display has no matching
 skin and fails a screenshot run. Its text returns to font_scale 1.0 for the same reason: a scale a
@@ -89,6 +90,16 @@ natural_orientation() {
   "$ADB" -s "$SERIAL" shell wm user-rotation free >/dev/null 2>&1 || true
 }
 
+leave_lock_screen() {
+  "$ADB" -s "$SERIAL" shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
+  "$ADB" -s "$SERIAL" shell wm dismiss-keyguard >/dev/null 2>&1 || true
+}
+
+is_lock_screen_gone() {
+  [ "$("$ADB" -s "$SERIAL" shell dumpsys window 2>/dev/null |
+    grep -oE 'isKeyguardShowing=[a-z]+' | head -1 | tr -d '\r')" = isKeyguardShowing=false ]
+}
+
 is_upright() {
   [ "$("$ADB" -s "$SERIAL" shell dumpsys window displays 2>/dev/null |
     grep -oE 'mRotation=[0-9]' | head -1 | tr -d '\r')" = mRotation=0 ]
@@ -154,6 +165,8 @@ WATCHDOG_PID=$!
 
 wait_for "booting" is_booted || exit 1
 wait_for "unlocking" is_unlocked || exit 1
+leave_lock_screen
+wait_for "leaving the lock screen" is_lock_screen_gone || exit 1
 if [ "${HIDE_ERROR_DIALOGS:-}" = 1 ]; then
   "$ADB" -s "$SERIAL" shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 || true
 fi

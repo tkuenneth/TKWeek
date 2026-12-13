@@ -96,13 +96,17 @@ leave_lock_screen() {
 }
 
 is_lock_screen_gone() {
-  [ "$("$ADB" -s "$SERIAL" shell dumpsys window 2>/dev/null |
-    grep -oE 'isKeyguardShowing=[a-z]+' | head -1 | tr -d '\r')" = isKeyguardShowing=false ]
+  [ "$("$ADB" -s "$SERIAL" shell dumpsys activity activities 2>/dev/null |
+    grep -oE 'mKeyguardShowing=[a-z]+' | head -1 | tr -d '\r')" = mKeyguardShowing=false ]
+}
+
+has_left_lock_screen() {
+  is_lock_screen_gone || { leave_lock_screen; false; }
 }
 
 is_upright() {
   [ "$("$ADB" -s "$SERIAL" shell dumpsys window displays 2>/dev/null |
-    grep -oE 'mRotation=[0-9]' | head -1 | tr -d '\r')" = mRotation=0 ]
+    grep -oE 'mRotation=[0-9]|, rotation [0-9]' | head -1 | tr -d '\r' | grep -oE '[0-9]$')" = 0 ]
 }
 
 default_text_size() {
@@ -165,8 +169,7 @@ WATCHDOG_PID=$!
 
 wait_for "booting" is_booted || exit 1
 wait_for "unlocking" is_unlocked || exit 1
-leave_lock_screen
-wait_for "leaving the lock screen" is_lock_screen_gone || exit 1
+wait_for "leaving the lock screen" has_left_lock_screen || exit 1
 if [ "${HIDE_ERROR_DIALOGS:-}" = 1 ]; then
   "$ADB" -s "$SERIAL" shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 || true
 fi

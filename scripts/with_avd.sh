@@ -19,8 +19,10 @@ DEVICE_LOCALE (a BCP 47 tag such as de-DE) switches the whole device to that lan
 status bar is quieted, because changing it later restarts SystemUI and takes demo mode with it.
 Every emulator this script boots gets a quiet status bar: SystemUI demo mode with a fixed clock
 (DEMO_CLOCK, default 1200), a full battery and a full wifi icon, no mobile or notification icons,
-Safety Center's data cleared and everything already posted snoozed. DEMO_MODE=0 leaves the bars
-alone.
+Safety Center's data cleared and every notification snoozed, also those posted while the command
+runs, such as the one Google Play services posts about Find Hub a little after boot. Demo mode is
+entered a second time when SystemUI registers its wifi icon only after the first, because that
+draws the icon twice. DEMO_MODE=0 leaves the bars alone.
 USAGE
   exit 2
 }
@@ -118,8 +120,14 @@ device_locale() {
   "$ADB" -s "$SERIAL" shell cmd locale set-device-locale "$DEVICE_LOCALE" >/dev/null 2>&1 || true
 }
 
-quiet_status_bar() {
-  "$ADB" -s "$SERIAL" shell settings put global sysui_demo_allowed 1 >/dev/null 2>&1 || true
+is_wifi_icon_registered() {
+  local icons
+  icons=$("$ADB" -s "$SERIAL" shell dumpsys activity service com.android.systemui/.SystemUIService \
+    StatusBarIconControllerImpl 2>/dev/null)
+  ! grep -qE '[0-9]+:\(wifi\)[[:space:]]+holder=null' <<<"$icons"
+}
+
+enter_demo_mode() {
   demo enter
   demo clock -e hhmm "${DEMO_CLOCK:-1200}"
   demo battery -e level 100 -e plugged false
@@ -128,15 +136,29 @@ quiet_status_bar() {
   demo notifications -e visible false
   demo status -e volume hide -e bluetooth hide -e location hide -e alarm hide -e sync hide \
     -e tty hide -e eri hide -e mute hide -e speakerphone hide
+}
+
+quiet_status_bar() {
+  "$ADB" -s "$SERIAL" shell settings put global sysui_demo_allowed 1 >/dev/null 2>&1 || true
+  if is_wifi_icon_registered; then
+    enter_demo_mode
+  else
+    enter_demo_mode
+    if BOOT_TIMEOUT=5 wait_for "registering the wifi icon" is_wifi_icon_registered; then
+      demo exit
+      enter_demo_mode
+    fi
+  fi
   "$ADB" -s "$SERIAL" shell cmd safety_center clear-data >/dev/null 2>&1 || true
   snooze_notifications
 }
 
 STARTED_PID=""
 WATCHDOG_PID=""
+SNOOZER_PID=""
 SERIAL=""
 cleanup() {
-  kill "$WATCHDOG_PID" 2>/dev/null || true
+  kill "$WATCHDOG_PID" "$SNOOZER_PID" 2>/dev/null || true
   if [ "${HIDE_ERROR_DIALOGS:-}" = 1 ]; then
     "$ADB" -s "$SERIAL" shell settings delete global hide_error_dialogs >/dev/null 2>&1 || true
   fi
@@ -179,6 +201,13 @@ default_text_size
 device_locale
 if [ "${DEMO_MODE:-1}" = 1 ]; then
   quiet_status_bar
+  (
+    while kill -0 "$parent" 2>/dev/null; do
+      sleep 1
+      snooze_notifications
+    done
+  ) >/dev/null 2>&1 &
+  SNOOZER_PID=$!
 fi
 export ANDROID_SERIAL="$SERIAL"
 "$@"

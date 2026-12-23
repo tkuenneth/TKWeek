@@ -36,27 +36,26 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.material3.ToggleFloatingActionButtonDefaults
-import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.currentWindowDpSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.findRootCoordinates
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onLayoutRectChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.window.core.layout.WindowSizeClass
 import com.thomaskuenneth.tkweek.R
 import com.thomaskuenneth.tkweek.viewmodel.AnnualEventsDialog
 import com.thomaskuenneth.tkweek.viewmodel.AnnualEventsViewModel
-import kotlin.math.roundToInt
 
 private const val ICON_SWAP_PROGRESS = 0.5f
 private val LIST_FAB_GAP = 16.dp
@@ -86,7 +85,7 @@ private val FAB_MENU_ITEMS = listOf(
     )
 )
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3AdaptiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AnnualEventsFabMenu(
     modifier: Modifier = Modifier,
@@ -94,11 +93,18 @@ fun AnnualEventsFabMenu(
 ) {
     val expanded by viewModel.isFabMenuExpanded.collectAsStateWithLifecycle()
     val gap = with(LocalDensity.current) { LIST_FAB_GAP.roundToPx() }
-    val extraMargin = if (currentWindowDpSize().width >= LARGE_WINDOW_WIDTH) {
+    val windowInfo = LocalWindowInfo.current
+    val windowHeight = windowInfo.containerSize.height
+    val extraMargin = if (windowInfo.containerDpSize.width >= LARGE_WINDOW_WIDTH) {
         FAB_MENU_MARGIN_LARGE_WINDOW - FAB_MENU_MARGIN
     } else {
         0.dp
     }
+    NavigationBackHandler(
+        state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+        isBackEnabled = expanded,
+        onBackCompleted = { viewModel.setFabMenuExpanded(false) }
+    )
     Box(modifier = modifier.fillMaxSize()) {
         FloatingActionButtonMenu(
             expanded = expanded,
@@ -106,10 +112,8 @@ fun AnnualEventsFabMenu(
                 .align(Alignment.BottomEnd)
                 .safeDrawingPadding()
                 .padding(extraMargin)
-                .onGloballyPositioned { coordinates ->
-                    val rootHeight = coordinates.findRootCoordinates().size.height
-                    val top = coordinates.boundsInRoot().top
-                    viewModel.setFabMenuClearance((rootHeight - top).roundToInt() + gap)
+                .onLayoutRectChanged(throttleMillis = 0, debounceMillis = 0) { bounds ->
+                    viewModel.setFabMenuClearance(windowHeight - bounds.boundsInWindow.top + gap)
                 },
             button = {
                 ToggleFloatingActionButton(

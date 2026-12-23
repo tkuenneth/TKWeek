@@ -42,7 +42,6 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
-import androidx.activity.OnBackPressedCallback
 import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -96,12 +95,6 @@ class AnnualEventsFragment : TKWeekBaseFragment<EventsBinding>(), AdapterView.On
     private var loadEventsJob: Job? = null
 
     private var listAdapter: AnnualEventsListAdapter? = null
-
-    private val collapseFabMenuOnBack = object : OnBackPressedCallback(false) {
-        override fun handleOnBackPressed() {
-            annualEventsViewModel.setFabMenuExpanded(false)
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -416,14 +409,8 @@ class AnnualEventsFragment : TKWeekBaseFragment<EventsBinding>(), AdapterView.On
     }
 
     private fun observeFabMenu() {
-        requireActivity().onBackPressedDispatcher.addCallback(
-            viewLifecycleOwner, collapseFabMenuOnBack
-        )
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                annualEventsViewModel.isFabMenuExpanded
-                    .onEach(::applyFabMenuExpanded)
-                    .launchIn(this)
                 annualEventsViewModel.fabMenuClearance
                     .onEach(::applyFabMenuClearance)
                     .launchIn(this)
@@ -447,10 +434,6 @@ class AnnualEventsFragment : TKWeekBaseFragment<EventsBinding>(), AdapterView.On
         if (binding.eventsScroll.paddingBottom != clearance) {
             binding.eventsScroll.updatePadding(bottom = clearance)
         }
-    }
-
-    private fun applyFabMenuExpanded(expanded: Boolean) {
-        collapseFabMenuOnBack.isEnabled = expanded
     }
 
     private fun hasSearchQuery() = !binding.searchField.text.isNullOrEmpty()

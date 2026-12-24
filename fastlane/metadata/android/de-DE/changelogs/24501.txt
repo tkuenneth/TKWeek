@@ -1,0 +1,6 @@
+- Datumsangaben und Wochentage werden nach einem Sprachwechsel aktualisiert
+- Das Ereignis-Widget schließt seine Aktualisierungen zuverlässiger ab
+- Sichern und Wiederherstellen zeigen eine Meldung, wenn keine Dateiauswahl verfügbar ist
+- Schaltflächen im Stil von Material 3 Expressive
+- Verfeinerungen der Oberfläche
+- Bibliotheken und Tools sowie Baseline-Profile aktualisiert

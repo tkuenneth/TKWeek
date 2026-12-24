@@ -1,0 +1,6 @@
+- Dates and weekday names follow a language change right away
+- The events widget completes its updates more reliably
+- Backup and restore show a message if no file picker is available
+- Buttons use the Material 3 Expressive style
+- UI refinements
+- Updated libraries, tools and baseline profiles

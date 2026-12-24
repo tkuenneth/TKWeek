@@ -27,8 +27,8 @@ android {
         applicationId = "com.thomaskuenneth.tkweek"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 24401
-        versionName = "2.4.4"
+        versionCode = 24501
+        versionName = "2.4.5"
         testInstrumentationRunner = "com.thomaskuenneth.tkweek.HiltTestRunner"
     }
 

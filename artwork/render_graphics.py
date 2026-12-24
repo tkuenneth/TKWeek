@@ -18,12 +18,36 @@ ANDROID = "{http://schemas.android.com/apk/res/android}"
 
 FEATURE_GRAPHIC = os.path.join("fastlane", "metadata", "android", "en-US", "images", "featureGraphic.png")
 GITHUB_PREVIEW = os.path.join("artwork", "GitHub social media preview.png")
-GITHUB_URL = "github.com/tkuenneth/TKWeek"
+SIGNATURE = "tkuenneth.dev"
 
 TEXT_FAMILY = "Barlow"
 DIGIT_FAMILY = "Barlow Condensed"
 
 ICON_SIZE = 167.75
+SHEETS_WIDTH = 1024
+PLAY_CUTOFF = 0.15
+PREVIEW_MARGIN = 0.05
+SENTENCE_TOP = 98
+SENTENCE_BASELINE = 132
+SENTENCE_SIZE = 46
+DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+DAY_WIDTH = 152
+DAY_HEIGHT = 212
+DAY_TOP = 206
+DAY_GAP = 13
+DAY_ROUNDING = 14
+DAY_HEADER = 46
+DAY_NAME_SIZE = 27
+LETTER_SIZE = 166
+LETTER_BASELINE = 181
+DAY_ICON_SIZE = 146
+DAY_ICON_TOP = 56
+ENTRY_FIRST_DAY = 1
+ENTRY_LAST_DAY = 5
+ENTRY_TOP = 452
+ENTRY_HEIGHT = 66
+ENTRY_ROUNDING = 10
+ENTRY_SIZE = 42
 SHEET_WIDTH = 150
 SHEET_HEIGHT = 184
 SHEET_STEP_X = 138
@@ -43,6 +67,10 @@ INK = "#A48BE6"
 SUNDAY = "#FF5A6E"
 WHITE = "#FFFFFF"
 SOFT_WHITE = "#DDD2FF"
+LAVENDER = "#E9DDFF"
+DAY = "#5C3BAE"
+DAY_EDGE = "#8E6FE0"
+DAY_HEAD = "#7B5BD0"
 
 
 def text(x, y, size, content, colour, family=TEXT_FAMILY, weight=500, anchor="start"):
@@ -99,20 +127,65 @@ def icon(x, y, size):
     ])
 
 
-def two_lines(sentence):
-    words = sentence.split()
-    cuts = [(" ".join(words[:cut]), " ".join(words[cut:])) for cut in range(1, len(words))]
-    return min(cuts, key=lambda lines: abs(len(lines[0]) - len(lines[1])))
+def card(x, y, width, height, rounding, fill, edge="none"):
+    return "\n".join([
+        '<rect x="%.2f" y="%.2f" width="%d" height="%d" rx="%d" fill="%s" opacity="0.5" filter="url(#soft)"/>'
+        % (x, y + 6, width, height, rounding, BRAND_DARK),
+        '<rect x="%.2f" y="%.2f" width="%d" height="%d" rx="%d" fill="%s" stroke="%s" stroke-width="1.5"/>'
+        % (x, y, width, height, rounding, fill, edge),
+    ])
+
+
+def day_left(index):
+    return index * (DAY_WIDTH + DAY_GAP)
+
+
+def day(index, content):
+    x = day_left(index)
+    corner = DAY_ROUNDING
+    head = SUNDAY if index == len(DAYS) - 1 else DAY_HEAD
+    return "\n".join([
+        card(x, DAY_TOP, DAY_WIDTH, DAY_HEIGHT, corner, DAY, DAY_EDGE),
+        '<path d="M%.2f %d v-%d a%d %d 0 0 1 %d -%d h%d a%d %d 0 0 1 %d %d v%d z" fill="%s"/>'
+        % (x, DAY_TOP + DAY_HEADER, DAY_HEADER - corner, corner, corner, corner, corner, DAY_WIDTH - 2 * corner,
+           corner, corner, corner, corner, DAY_HEADER - corner, head),
+        text(x + DAY_WIDTH / 2, DAY_TOP + 33, DAY_NAME_SIZE, DAYS[index], WHITE, weight=700, anchor="middle"),
+        content,
+    ])
+
+
+def week():
+    name = listing("title.txt")
+    if len(name) != len(DAYS) - 1:
+        sys.exit("The name %s does not fill the days before Sunday" % name)
+    letters = [day(index, text(day_left(index) + DAY_WIDTH / 2, DAY_TOP + LETTER_BASELINE, LETTER_SIZE, letter, WHITE,
+                               weight=700, anchor="middle"))
+               for index, letter in enumerate(name)]
+    sunday = len(DAYS) - 1
+    place = day_left(sunday) + (DAY_WIDTH - DAY_ICON_SIZE) / 2
+    return letters + [day(sunday, icon(place, DAY_TOP + DAY_ICON_TOP, DAY_ICON_SIZE))]
+
+
+def entry():
+    left = day_left(ENTRY_FIRST_DAY)
+    width = day_left(ENTRY_LAST_DAY) + DAY_WIDTH - left
+    return [
+        card(left, ENTRY_TOP, width, ENTRY_HEIGHT, ENTRY_ROUNDING, LAVENDER),
+        text(left + width / 2, ENTRY_TOP + 47, ENTRY_SIZE, SIGNATURE, BRAND, weight=700, anchor="middle"),
+    ]
 
 
 def listing(name):
     return io.open(os.path.join(LISTING, name), encoding="utf-8").read().strip()
 
 
-def graphic(width, height, scale, icon_place, title_place, tagline_size, url_size):
-    icon_x, icon_y, icon_size = icon_place
-    title_x, title_y, title_size = title_place
-    first, second = two_lines(listing("short_description.txt"))
+def graphic(width, height, margin):
+    content_width = day_left(len(DAYS)) - DAY_GAP
+    content_height = ENTRY_TOP + ENTRY_HEIGHT - SENTENCE_TOP
+    free = 1 - 2 * margin
+    scale = min(width * free / content_width, height * free / content_height)
+    left = (width - content_width * scale) / 2
+    top = (height - content_height * scale) / 2 - SENTENCE_TOP * scale
     lines = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (width, height, width, height),
         "<defs>",
@@ -123,16 +196,16 @@ def graphic(width, height, scale, icon_place, title_place, tagline_size, url_siz
         '<filter id="deep" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>',
         "</defs>",
         '<rect width="%d" height="%d" fill="url(#ground)"/>' % (width, height),
-        sheets(width, height, scale),
+        sheets(width, height, width / SHEETS_WIDTH),
         '<rect width="%d" height="%d" fill="url(#calm)"/>' % (width, height),
-        icon(icon_x, icon_y, icon_size),
-        text(title_x, title_y, title_size, listing("title.txt"), WHITE, weight=700),
-        text(title_x + title_size * 0.03, title_y + tagline_size * 1.7, tagline_size, first, SOFT_WHITE),
-        text(title_x + title_size * 0.03, title_y + tagline_size * 2.95, tagline_size, second, SOFT_WHITE),
+        '<g transform="translate(%.2f %.2f) scale(%.4f)">' % (left, top, scale),
+        text(content_width / 2, SENTENCE_BASELINE, SENTENCE_SIZE, listing("short_description.txt"), SOFT_WHITE, anchor="middle"),
+        *week(),
+        *entry(),
+        "</g>",
+        "</svg>",
     ]
-    if url_size:
-        lines.append(text(title_x + title_size * 0.03, title_y + tagline_size * 4.75, url_size, GITHUB_URL, SUNDAY, weight=700))
-    return "\n".join(lines + ["</svg>"]) + "\n"
+    return "\n".join(lines) + "\n"
 
 
 def font_environment(folder):
@@ -157,5 +230,5 @@ def write(root, target, width, height, svg):
 
 
 output = sys.argv[1] if len(sys.argv) > 1 else ROOT
-write(output, FEATURE_GRAPHIC, 1024, 500, graphic(1024, 500, 1.0, (121, 122, 256), (423, 238, 132), 37, None))
-write(output, GITHUB_PREVIEW, 1280, 640, graphic(1280, 640, 1.25, (133, 150, 330), (523, 280, 172), 47, 40))
+write(output, FEATURE_GRAPHIC, 1024, 500, graphic(1024, 500, PLAY_CUTOFF))
+write(output, GITHUB_PREVIEW, 1280, 640, graphic(1280, 640, PREVIEW_MARGIN))

@@ -23,6 +23,8 @@ Safety Center's data cleared and every notification snoozed, also those posted w
 runs, such as the one Google Play services posts about Find Hub a little after boot. Demo mode is
 entered a second time when SystemUI registers its wifi icon only after the first, because that
 draws the icon twice. DEMO_MODE=0 leaves the bars alone.
+KEEP_NOTIFICATIONS_FROM (a package name) spares the notifications of that one app, for a capture
+that shows them.
 USAGE
   exit 2
 }
@@ -78,6 +80,7 @@ snooze_notifications() {
   "$ADB" -s "$SERIAL" shell cmd notification list 2>/dev/null | tr -d '\r' |
     while IFS= read -r key; do
       case "$key" in
+        *"|${KEEP_NOTIFICATIONS_FROM:-no app}|"*) ;;
         *\|*\|*\|*)
           "$ADB" -s "$SERIAL" shell "cmd notification snooze --for 86400000 '$key'" \
             </dev/null >/dev/null 2>&1 || true

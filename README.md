@@ -13,4 +13,5 @@
 
 - Run tests: `./gradlew testDebugUnitTest connectedDebugAndroidTest`
 - Update store screenshots for every device class: `./gradlew :screenshots:generateStoreScreenshots` (starts `Pixel_10`, `Pixel_10_Pro_Fold` and `Pixel_Tablet` in turn, so none of them may already be running)
+- Regenerate the feature graphic and the GitHub social media preview: `python3 artwork/render_graphics.py` (needs rsvg-convert and ImageMagick)
 - Update the baseline profile: `./gradlew :app:generateReleaseBaselineProfile` (plain `generateBaselineProfile` would also build one for the screenshots variant, which does not ship)

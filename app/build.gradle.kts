@@ -71,6 +71,15 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             all {
+                it.inputs.dir(rootProject.file("artwork"))
+                    .withPathSensitivity(PathSensitivity.RELATIVE)
+                    .withPropertyName("artwork")
+                it.inputs.files(
+                    rootProject.file("fastlane/metadata/android/en-US").let { listing ->
+                        listOf("title.txt", "short_description.txt", "images/featureGraphic.png").map(listing::resolve)
+                    }
+                ).withPathSensitivity(PathSensitivity.RELATIVE)
+                    .withPropertyName("listing")
                 it.jvmArgs(
                     "--add-opens=java.base/java.lang=ALL-UNNAMED",
                     "--add-opens=java.base/java.util=ALL-UNNAMED",

@@ -17,11 +17,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <!--
-            Assist chips for the actions that act on the day shown below: both hand off to
-            another app, which is what assist chips are for. They sit with the content rather
-            than in the app bar so that their connection to the selected day is visible.
-        -->
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/my_day_actions"
             android:layout_width="0dp"
@@ -102,7 +97,6 @@
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
-                <!-- Key-Value Section -->
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/key_value_container"
                     android:layout_width="wrap_content"
@@ -214,7 +208,6 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/key_value_container" />
 
-                <!-- Notes Section -->
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/notes_container"
                     android:layout_width="0dp"
@@ -226,7 +219,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/my_day_symbol_delete"
-                        style="@style/Widget.Material3Expressive.Button.IconButton"
+                        style="@style/Widget.Material3Expressive.Button.IconButton.Standard"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:contentDescription="@string/delete"
@@ -236,7 +229,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/my_day_symbol_notes"
-                        style="@style/Widget.Material3Expressive.Button.IconButton"
+                        style="@style/Widget.Material3Expressive.Button.IconButton.Standard"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:contentDescription="@string/edit"
@@ -270,7 +263,6 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/notes_container" />
 
-                <!-- Missed Calls Section -->
                 <LinearLayout
                     android:id="@+id/missed_calls_container"
                     android:layout_width="0dp"
@@ -309,7 +301,6 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/missed_calls_container" />
 
-                <!-- Events Section -->
                 <LinearLayout
                     android:id="@+id/events_container"
                     android:layout_width="0dp"
@@ -346,7 +337,6 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/events_container" />
 
-                <!-- Appointments Section -->
                 <LinearLayout
                     android:id="@+id/appointments_container"
                     android:layout_width="0dp"
@@ -383,7 +373,6 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/appointments_container" />
 
-                <!-- Tasks Section -->
                 <LinearLayout
                     android:id="@+id/tasks_container"
                     android:layout_width="0dp"

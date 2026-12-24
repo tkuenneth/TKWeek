@@ -2,6 +2,9 @@ package com.thomaskuenneth.tkweek.screenshots
 
 import android.Manifest
 import android.os.Build
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
@@ -27,6 +30,15 @@ import org.junit.runner.RunWith
 import java.io.File
 
 private const val TOOLTIP_TIMEOUT_MILLIS = 5_000L
+private const val CONTENT_TIMEOUT_MILLIS = 15_000L
+
+private val LOADED_CONTENT = mapOf(
+    TKWeekModule.MyDay to listOf(
+        R.id.my_day_events, R.id.my_day_appointments, R.id.my_day_missed_calls
+    ),
+    TKWeekModule.DaysBetweenDates to listOf(R.id.days_between_dates_year_turns),
+    TKWeekModule.AnnualEvents to listOf(R.id.header, R.id.listView),
+)
 
 private val SCREENSHOT_SEQUENCE = listOf(
     "module_list" to null,
@@ -46,8 +58,6 @@ private val SCREENSHOT_SEQUENCE = listOf(
 @RunWith(AndroidJUnit4::class)
 class StoreScreenshotTest {
 
-    // Must run before composeRule launches the activity, so that TKWeekCompose's
-    // one-shot enableEdgeToEdge() reads dark mode from the very first onCreate.
     @get:Rule(order = 0)
     val darkModeRule = object : ExternalResource() {
         override fun before() {
@@ -88,7 +98,10 @@ class StoreScreenshotTest {
     fun captureAllScreens() {
         File(outputDir, "device-class.txt").writeText(detectDeviceClass())
         SCREENSHOT_SEQUENCE.forEachIndexed { index, (name, module) ->
-            module?.let { selectTopLevel(it) }
+            module?.let {
+                selectTopLevel(it)
+                waitForContent(it)
+            }
             composeRule.waitForIdle()
             capture("%02d_%s.png".format(index, name))
         }
@@ -112,6 +125,21 @@ class StoreScreenshotTest {
             viewModel.requestNavigation(module = module, topLevel = true)
         }
         composeRule.waitForIdle()
+    }
+
+    private fun waitForContent(module: TKWeekModule) {
+        LOADED_CONTENT[module]?.forEach { id ->
+            val name = composeRule.activity.resources.getResourceEntryName(id)
+            composeRule.waitUntil("$name is loaded", CONTENT_TIMEOUT_MILLIS) {
+                composeRule.runOnUiThread { composeRule.activity.findViewById<View>(id).isLoaded() }
+            }
+        }
+    }
+
+    private fun View?.isLoaded(): Boolean = when (this) {
+        is TextView -> text.isNotEmpty()
+        is ViewGroup -> !isShown || childCount > 0
+        else -> false
     }
 
     private fun capture(fileName: String) {

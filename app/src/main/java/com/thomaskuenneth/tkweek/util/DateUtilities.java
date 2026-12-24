@@ -25,22 +25,10 @@ import java.util.regex.Pattern;
 
 public class DateUtilities {
 
-    /**
-     * All minutes have this many milliseconds except the last minute of the day
-     * on a day defined with a leap second.
-     */
     public static final long MILLISECS_PER_MINUTE = 60 * 1000;
 
-    /**
-     * Number of milliseconds per hour, except when a leap second is inserted.
-     */
     public static final long MILLISECS_PER_HOUR = 60 * MILLISECS_PER_MINUTE;
 
-    /**
-     * Number of leap seconds per day expect on <BR/>
-     * 1. days when a leap second has been inserted, e.g. 1999 JAN 1. <BR/>
-     * 2. Daylight-savings "spring forward" or "fall back" days.
-     */
     public static final long MILLISECS_PER_DAY = 24 * MILLISECS_PER_HOUR;
 
     private static final String TAG = DateUtilities.class.getSimpleName();
@@ -49,38 +37,20 @@ public class DateUtilities {
             .compile("(\\d\\d\\d\\d)-(\\d\\d)-(\\d\\d)T(\\d\\d):(\\d\\d):(\\d\\d).*");
 
     public static final String NO_CHURCHES = "0";
-    private static final String WESTERN_CHURCHES = "1";
+    public static final String WESTERN_CHURCHES = "1";
     private static final String ORTHODOX_CHURCHES = "2";
     public static final String OSTERSONNTAG = "ostersonntag";
 
-    /**
-     * Klont eine {@code Calendar}-Instanz.
-     *
-     * @return die geklonte {@code Calendar}-Instanz
-     */
     public static Calendar getCalendar(Calendar cal) {
         return (Calendar) cal.clone();
     }
 
-    /**
-     * Liefert eine {@code Calendar}-Instanz und setzt die Felder {@code MINUTE}
-     * , {@code SECOND} und {@code MILLISECOND} auf 0. {@code HOUR_OF_DAY} wird
-     * auf 12 gesetzt.
-     *
-     * @return die erzeugte {@code Calendar}-Instanz
-     */
     public static Calendar getCalendarClearTimeRelatedFields() {
         Calendar cal = Calendar.getInstance();
         DateUtilities.clearTimeRelatedFields(cal);
         return cal;
     }
 
-    /**
-     * Create a {@code Calendar} instance
-     *
-     * @param event event
-     * @return a new {@code Calendar} instance
-     */
     public static Calendar getCalendar(Event event) {
         int year = event.getYear();
         if (event.annuallyRepeating &&
@@ -90,26 +60,12 @@ public class DateUtilities {
         return getCalendar(year, event.getMonth(), event.getDay());
     }
 
-    /**
-     * Liefert eine {@code Calendar}-Instanz mit dem übergebenem Datum.
-     *
-     * @param date Datum
-     * @return die erzeugte {@code Calendar}-Instanz
-     */
     public static Calendar getCalendar(Date date) {
         Calendar cal = Calendar.getInstance();
         cal.setTime(date);
         return cal;
     }
 
-    /**
-     * Liefert eine {@code Calendar}-Instanz mit übergebenen Tag und Monat im
-     * aktuellen Jahr.
-     *
-     * @param month Monat
-     * @param day   Tag im Monat
-     * @return die erzeugte {@code Calendar}-Instanz
-     */
     public static Calendar getCalendar(int month, int day) {
         Calendar cal = Calendar.getInstance();
         cal.set(Calendar.MONTH, month);
@@ -117,27 +73,12 @@ public class DateUtilities {
         return cal;
     }
 
-    /**
-     * Liefert eine {@code Calendar}-Instanz mit übergebenen Tag, Monat und
-     * Jahr.
-     *
-     * @param year  Jahr
-     * @param month Monat
-     * @param day   Tag im Monat
-     * @return die erzeugte {@code Calendar}-Instanz
-     */
     public static Calendar getCalendar(int year, int month, int day) {
         Calendar cal = getCalendar(month, day);
         cal.set(Calendar.YEAR, year);
         return cal;
     }
 
-    /**
-     * Prüft auf Schaltjahr.
-     *
-     * @param jahr das zu prüfende Jahr
-     * @return liefert {@code true}, wenn das übergebene Jahr ein Schaltjahr ist
-     */
     public static boolean isSchaltjahr(int jahr) {
         boolean schaltjahr = false;
         if ((jahr % 4) == 0) {
@@ -151,13 +92,6 @@ public class DateUtilities {
         return schaltjahr;
     }
 
-    /**
-     * Liefert das nächste Thanksgiving.
-     *
-     * @param context Kontext
-     * @param year    Jahr
-     * @return das nächste Thanksgiving
-     */
     public static Calendar getThanksgiving(Context context, int year) {
         SharedPreferences prefs = PreferenceManager
                 .getDefaultSharedPreferences(context);
@@ -180,12 +114,6 @@ public class DateUtilities {
         return cal;
     }
 
-    /**
-     * Calculate the date of Mother's Day for a given year.
-     *
-     * @param year year
-     * @return Mother's Day
-     */
     public static Calendar getMothersDay(int year) {
         Calendar mothersDay = DateUtilities.getCalendar(year, Calendar.MAY, 1);
         CalendarCondition cc = CalendarCondition.createCalendarCondition(
@@ -201,12 +129,6 @@ public class DateUtilities {
         return mothersDay;
     }
 
-    /**
-     * Liefert das Datum des ersten Advents.
-     *
-     * @param year Jahr
-     * @return das Datum des ersten Advents
-     */
     public static Calendar getFirstAdvent(int year) {
         CalendarCondition cc = CalendarCondition.createCalendarCondition(
                 CONDITION.EQUAL, Calendar.DAY_OF_WEEK, Calendar.SUNDAY, true);
@@ -224,13 +146,6 @@ public class DateUtilities {
         return WESTERN_CHURCHES.equals(churches);
     }
 
-    /**
-     * Liefert das Datum eines Ostersonntags als {@link Calendar} -Instanz.
-     *
-     * @param context Kontext
-     * @param year    Jahr, für das Ostern ermittelt werden soll
-     * @return Datum des nächsten Ostersonntags
-     */
     public static Calendar getEasterForYear(Context context, int year) {
         SharedPreferences prefs = PreferenceManager
                 .getDefaultSharedPreferences(context);
@@ -238,14 +153,6 @@ public class DateUtilities {
         return getEasterForYear(year, churches);
     }
 
-
-    /**
-     * Gets the date of eatser sunday as a {@link Calendar} instance.
-     *
-     * @param year     year
-     * @param churches churches
-     * @return easter sunday
-     */
     private static Calendar getEasterForYear(int year, String churches) {
         Calendar result = null;
         if (!"0".equals(churches)) {
@@ -407,13 +314,6 @@ public class DateUtilities {
         }
     }
 
-    /**
-     * Setzt die Felder {@code MINUTE}, {@code SECOND} und {@code MILLISECOND}
-     * auf 0. {@code HOUR_OF_DAY} wird auf 12 gesetzt.
-     *
-     * @param cal {@link Calendar}-Instanz
-     * @return modified calendar
-     */
     public static Calendar clearTimeRelatedFields(Calendar cal) {
         cal.set(Calendar.HOUR_OF_DAY, 12);
         cal.set(Calendar.MINUTE, 0);
@@ -448,15 +348,6 @@ public class DateUtilities {
         return cal;
     }
 
-    /**
-     * Setzt die Felder {@code HOUR_OF_DAY} und {@code MINUTE} auf die
-     * übergebenen Werte. {@code SECOND} und {@code MILLISECOND} erhalten den
-     * Wert 0.
-     *
-     * @param cal         {@link Calendar}-Instanz
-     * @param hour_of_day Stunden
-     * @param minute      Minuten
-     */
     public static void setTimeRelatedFields(Calendar cal, int hour_of_day,
                                             int minute) {
         cal.set(Calendar.HOUR_OF_DAY, hour_of_day);
@@ -465,15 +356,6 @@ public class DateUtilities {
         cal.set(Calendar.MILLISECOND, 0);
     }
 
-    /**
-     * Parst den String als Datum im Format 19700829, wobei zwischen Jahr und
-     * Monat sowie zwischen Monat und Tag beliebige Zeichen stehen können. Folgt
-     * der übergebene String nicht diesem Muster, wird er als xxxxx-12-31
-     * interpretiert. Das Jahr wird auf 9999 gesetzt.
-     *
-     * @param string das zu parsende Datum
-     * @return das Datum
-     */
     public static Date getDateFromString1(String string) {
         Date result = null;
         if (string != null) {
@@ -508,14 +390,6 @@ public class DateUtilities {
         return result;
     }
 
-    /**
-     * Ermittelt das Alter. Wurde bei einem der beiden Parameter {@code null}
-     * übergeben, liefert diese Methode 0.
-     *
-     * @param birthday Geburtsdatum
-     * @param when     Zeitpunkt
-     * @return Alter
-     */
     public static int getAge(Date birthday, Calendar when) {
         int age = 0;
         if ((birthday != null) && (when != null)) {
@@ -527,17 +401,6 @@ public class DateUtilities {
         return age;
     }
 
-    /**
-     * Liefert ein Objekt des Typs {@link Calendar}.
-     *
-     * @param year  Jahr
-     * @param month Monat
-     * @param day   Tag
-     * @param cc    Bedingung
-     * @param field das zu verändernde Feld
-     * @param val   Wert, um der das Feld verändert wird
-     * @return Objekt des Typs {@link Calendar}
-     */
     public static Calendar getCalendarFromCalendarCondition(int year,
                                                             int month, int day, CalendarCondition cc, int field, int val) {
         Calendar cal = DateUtilities.getCalendar(year, month, day);
@@ -545,13 +408,6 @@ public class DateUtilities {
         return cal;
     }
 
-    /**
-     * Prüft, ob die übergebene Calendar-Instanz das heutige Datum
-     * repräsentiert.
-     *
-     * @param cal zu prüfende Calendar-Instanz
-     * @return {@code true}, wenn das heutige Datum repräsentiert
-     */
     public static boolean isToday(Calendar cal) {
         Date now = new Date();
         Date date = cal.getTime();
@@ -560,21 +416,10 @@ public class DateUtilities {
         return strNow.equals(strDate);
     }
 
-    /**
-     * Setzt die Zeitzone des Kalenders auf UTC.
-     *
-     * @param cal Calendar-Instanz, deren Zeitzone auf UTC gesetzt werden soll
-     */
     public static void setTimeZoneUTC(Calendar cal) {
         cal.setTimeZone(TimeZone.getTimeZone("UTC"));
     }
 
-    /**
-     * Wandelt eine Zahl in das römische Zahlensystem um.
-     *
-     * @param intNumber Zahl
-     * @return die umgewandelte Zahl
-     */
     public static String toRoman(int intNumber) {
         StringBuilder sb = new StringBuilder();
         int value = 1000;
@@ -641,12 +486,6 @@ public class DateUtilities {
         return sb.toString();
     }
 
-    /**
-     * Get a Calendar from a FC3339 String.
-     *
-     * @param strDate date as a FC3339 String
-     * @return a Calendar
-     */
     public static Calendar getCalendarFromRFC3339String(String strDate) {
         Calendar cal = null;
         Matcher matcher = RFC_3339_PATTERN.matcher(strDate);
@@ -668,12 +507,6 @@ public class DateUtilities {
         return cal;
     }
 
-    /**
-     * Get a Date from a FC3339 String.
-     *
-     * @param strDate date as a FC3339 String
-     * @return a Date
-     */
     public static Date getDateFromRFC3339String(String strDate) {
         Calendar cal = getCalendarFromRFC3339String(strDate);
         if (cal != null) {
@@ -682,14 +515,6 @@ public class DateUtilities {
         return null;
     }
 
-    /**
-     * Calculates the number of days between two dates. Time is set to 12:00 noon
-     * for both dates.
-     *
-     * @param start start date
-     * @param end   end date
-     * @return number of days
-     */
     public static long diffDayPeriods(Calendar start, Calendar end) {
         clearTimeRelatedFields(start);
         clearTimeRelatedFields(end);

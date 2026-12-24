@@ -59,10 +59,6 @@ class AboutLayoutTest {
     private fun View.positionInParent() =
         (parent as ViewGroup).indexOfChild(this)
 
-    private fun MaterialButton.containerColor() =
-        checkNotNull(backgroundTintList) { "The button has no container colour" }
-            .getColorForState(drawableState, Color.MAGENTA)
-
     private companion object {
         const val WIDTH = 1080
         const val HEIGHT = 2400

@@ -26,6 +26,7 @@ package com.thomaskuenneth.tkweek.adapter;
 
 import static com.thomaskuenneth.tkweek.util.DateUtilities.NO_CHURCHES;
 import static com.thomaskuenneth.tkweek.util.DateUtilities.OSTERSONNTAG;
+import static com.thomaskuenneth.tkweek.util.DateUtilities.WESTERN_CHURCHES;
 
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
@@ -500,7 +501,7 @@ public class AnnualEventsListAdapter extends BaseAdapter implements Comparator<E
                     add(new FixedEvent(thanksgiving, context.getString(R.string.black_friday), true), false);
                 }
             }
-            String churches = prefs.getString(OSTERSONNTAG, NO_CHURCHES);
+            String churches = prefs.getString(OSTERSONNTAG, WESTERN_CHURCHES);
             if (!NO_CHURCHES.equals(churches)) {
                 addChristianEvents(context, year);
                 addEasterEvents(context, year);

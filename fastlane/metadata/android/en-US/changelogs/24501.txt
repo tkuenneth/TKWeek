@@ -1,4 +1,5 @@
 - Dates and weekday names follow a language change right away
+- Church holidays such as Christmas now appear without opening the settings first
 - The events widget completes its updates more reliably
 - Backup and restore show a message if no file picker is available
 - Buttons use the Material 3 Expressive style

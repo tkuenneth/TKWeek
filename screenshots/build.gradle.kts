@@ -152,7 +152,7 @@ tasks.register("captureStoreScreenshots") {
     description = "Captures and frames the store screenshots on the emulator ANDROID_SERIAL " +
         "names (generateStoreScreenshots starts the emulators). The device class is detected " +
         "from the device's own screen."
-    dependsOn(":app:installScreenshots", "installScreenshots")
+    dependsOn(":app:uninstallScreenshots", ":app:installScreenshots", "installScreenshots")
 
     val rootDirectory = project.rootDir
     val rawDirectory = layout.buildDirectory.dir("store-screenshots/raw").get().asFile
@@ -207,9 +207,15 @@ tasks.register("captureStoreScreenshots") {
             require(layoutsIndex >= 0) { "No 'layouts' block found in $layoutFile" }
             val layoutsSection = text.substring(layoutsIndex)
 
-            val part2Body = Regex("part2\\s*\\{([^}]*)}").find(layoutsSection)!!.groupValues[1]
-            val deviceX = Regex("x\\s+(\\d+)").find(part2Body)!!.groupValues[1].toInt()
-            val deviceY = Regex("y\\s+(\\d+)").find(part2Body)!!.groupValues[1].toInt()
+            val part2Body = checkNotNull(Regex("part2\\s*\\{([^}]*)}").find(layoutsSection)) {
+                "No 'part2' block found in $layoutFile"
+            }.groupValues[1]
+            val deviceX = checkNotNull(Regex("x\\s+(\\d+)").find(part2Body)) {
+                "No x position in the 'part2' block of $layoutFile"
+            }.groupValues[1].toInt()
+            val deviceY = checkNotNull(Regex("y\\s+(\\d+)").find(part2Body)) {
+                "No y position in the 'part2' block of $layoutFile"
+            }.groupValues[1].toInt()
 
             return intArrayOf(deviceX, deviceY)
         }
@@ -364,3 +370,5 @@ tasks.register("captureStoreScreenshots") {
         }
     }
 }
+
+project(":app").tasks.matching { it.name == "installScreenshots" }.configureEach { mustRunAfter(":app:uninstallScreenshots") }

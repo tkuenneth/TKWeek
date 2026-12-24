@@ -52,8 +52,8 @@ public class DateWidget extends AppWidgetProvider {
         Calendar cal = Calendar.getInstance();
         String day = Integer.toString(cal.get(Calendar.DAY_OF_MONTH));
         Date date = cal.getTime();
-        String weekday = Helper.FORMAT_DAY_OF_WEEK_SHORT.format(date);
-        String month = Helper.FORMAT_MONTH_SHORT.format(date);
+        String weekday = Helper.getFORMAT_DAY_OF_WEEK_SHORT().format(date);
+        String month = Helper.getFORMAT_MONTH_SHORT().format(date);
         updateViews.setTextViewText(R.id.text_month, month);
         updateViews.setTextViewText(R.id.text_day, day);
         updateViews.setTextViewText(R.id.text_weekday, weekday);

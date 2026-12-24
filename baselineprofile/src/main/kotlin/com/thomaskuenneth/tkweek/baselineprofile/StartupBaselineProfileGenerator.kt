@@ -6,7 +6,10 @@ import androidx.benchmark.macro.junit4.BaselineProfileRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -16,6 +19,18 @@ class StartupBaselineProfileGenerator {
 
     @get:Rule
     val baselineProfileRule = BaselineProfileRule()
+
+    private val uiDevice = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+
+    @Before
+    fun holdTheDeviceUpright() {
+        uiDevice.setOrientationNatural()
+    }
+
+    @After
+    fun letTheDeviceTurnAgain() {
+        uiDevice.unfreezeRotation()
+    }
 
     @Test
     fun generate() = baselineProfileRule.collect(

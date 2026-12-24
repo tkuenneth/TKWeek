@@ -82,8 +82,7 @@ public class WeekInfoWidget extends AppWidgetProvider {
             text1 = context.getString(R.string.week_number);
         }
         int maxWeeks = cal.getActualMaximum(Calendar.WEEK_OF_YEAR);
-        String text3 = Helper.FORMAT_FULL.format(cal.getTime());
-        // Wochennummer
+        String text3 = Helper.getFORMAT_FULL().format(cal.getTime());
         updateViews.setTextViewText(R.id.text1, context.getString(
                 R.string.week_info_widget_template, text1, cal
                         .get(Calendar.WEEK_OF_YEAR), maxWeeks));
@@ -95,8 +94,8 @@ public class WeekInfoWidget extends AppWidgetProvider {
         temp.add(Calendar.DAY_OF_MONTH, 6);
         Date end = temp.getTime();
         String text2 = context.getString(R.string.week_info_widget_from_to,
-                Helper.FORMAT_DEFAULT.format(start),
-                Helper.FORMAT_DEFAULT.format(end));
+                Helper.getFORMAT_DEFAULT().format(start),
+                Helper.getFORMAT_DEFAULT().format(end));
         updateViews.setTextViewText(R.id.text2, text2);
         updateViews.setTextViewText(R.id.text3, text3);
     }

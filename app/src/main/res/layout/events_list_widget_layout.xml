@@ -3,7 +3,7 @@
     android:id="@+id/events_list_widget_id"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSecondaryContainer"
+    android:background="@drawable/widget_background"
     android:orientation="vertical"
     android:paddingHorizontal="8dp"
     android:theme="@style/TKWeekWidgetTheme">

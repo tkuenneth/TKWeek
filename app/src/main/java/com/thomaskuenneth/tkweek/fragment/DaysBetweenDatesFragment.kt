@@ -27,18 +27,28 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.datepicker.MaterialDatePicker
-import com.thomaskuenneth.tkweek.CalendarAsyncTask
+import com.thomaskuenneth.tkweek.DaysBetweenDates
+import com.thomaskuenneth.tkweek.R
 import com.thomaskuenneth.tkweek.databinding.DaysBetweenDatesActivityBinding
+import com.thomaskuenneth.tkweek.daysBetweenDates
+import com.thomaskuenneth.tkweek.preference.PickBusinessDaysPreference
 import com.thomaskuenneth.tkweek.util.DateUtilities
 import com.thomaskuenneth.tkweek.util.Helper
 import com.thomaskuenneth.tkweek.util.Helper.DATE
 import java.util.Calendar
 import java.util.Date
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class DaysBetweenDatesFragment : TKWeekBaseFragment<DaysBetweenDatesActivityBinding>() {
 
     private val binding get() = backing!!
+
+    private var calculation: Job? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -102,7 +112,43 @@ class DaysBetweenDatesFragment : TKWeekBaseFragment<DaysBetweenDatesActivityBind
         binding.secondDate.isEnabled = true
         binding.firstDateToday.isEnabled = !DateUtilities.isToday(calFirstDate)
         binding.secondDateToday.isEnabled = !DateUtilities.isToday(calSecondDate)
-        CalendarAsyncTask(requireContext(), binding).execute(c1, c2)
+        val context = requireContext().applicationContext
+        val includeFirstDate = binding.checkboxIncludeFirstDate.isChecked
+        calculation?.cancel()
+        calculation = viewLifecycleOwner.lifecycleScope.launch {
+            show(withContext(Dispatchers.Default) {
+                daysBetweenDates(
+                    from = c1,
+                    to = c2,
+                    includeFirstDate = includeFirstDate,
+                    businessDaysOfWeek = PickBusinessDaysPreference.getBusinessDays(context)
+                )
+            })
+        }
+    }
+
+    private fun show(result: DaysBetweenDates) {
+        binding.daysBetweenDatesTotal1.text = resources.getQuantityString(
+            R.plurals.days_between_dates_days, result.days, result.days
+        )
+        binding.daysBetweenDatesTotal2.text = resources.getQuantityString(
+            R.plurals.days_between_dates_business_days, result.businessDays, result.businessDays
+        )
+        binding.daysBetweenDatesWeekends.text = resources.getQuantityString(
+            R.plurals.days_between_dates_weekends, result.weekends, result.weekends
+        )
+        binding.daysBetweenDatesWeeks.text = if (result.days >= 7)
+            resources.getQuantityString(
+                R.plurals.days_between_dates_weeks, result.weeks, result.weeks
+            )
+        else
+            getString(R.string.less_than_a_week)
+        binding.daysBetweenDatesMonthTurns.text = resources.getQuantityString(
+            R.plurals.days_between_dates_month_turns, result.months, result.months
+        )
+        binding.daysBetweenDatesYearTurns.text = resources.getQuantityString(
+            R.plurals.days_between_dates_year_turns, result.years, result.years
+        )
     }
 
     private fun showDatePicker(cal: Calendar, onDateSelected: (Long) -> Unit) {

@@ -112,7 +112,6 @@ public class AlarmReceiver extends BroadcastReceiver {
                 summary.setLargeIcon(BitmapFactory.decodeResource(context.getResources(), R.mipmap.ic_launcher));
                 NotificationCompat.InboxStyle style = new NotificationCompat.InboxStyle();
                 for (int i = builders.size() - 1; i >= 0; i--) {
-                    // NotificationCompat.Builder builder = builders.get(i);
                     String s = String.format("%s   %s",
                             mContentTitle,
                             "SUBTEXT");
@@ -123,8 +122,8 @@ public class AlarmReceiver extends BroadcastReceiver {
                 }
                 style.setBigContentTitle(mContentTitle);
                 style.setSummaryText(context.getString(R.string.string1_dash_string2,
-                        Helper.FORMAT_DATE_SHORT.format(calFrom.getTime()),
-                        Helper.FORMAT_DATE_SHORT.format(calTo.getTime())));
+                        Helper.getFORMAT_DATE_SHORT().format(calFrom.getTime()),
+                        Helper.getFORMAT_DATE_SHORT().format(calTo.getTime())));
                 summary.setStyle(style);
                 builders.add(summary);
             }

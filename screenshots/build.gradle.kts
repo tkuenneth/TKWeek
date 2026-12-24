@@ -13,7 +13,11 @@ plugins {
 
 android {
     namespace = "com.thomaskuenneth.tkweek.screenshots"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
+    }
 
     defaultConfig {
         minSdk = libs.versions.minSdk.get().toInt()
@@ -23,8 +27,6 @@ android {
     targetProjectPath = ":app"
 
     buildTypes {
-        // Variant matching pairs this module's build type with the app build type of the same
-        // name, so the app's "screenshots" type has to exist here too.
         create("screenshots") {
             initWith(getByName("debug"))
         }
@@ -40,8 +42,6 @@ android {
     }
 }
 
-// Only the screenshots variant is meaningful here; a debug variant would target the
-// debug app rather than the release-derived one the store images must show.
 androidComponents {
     beforeVariants { variant ->
         variant.enable = variant.buildType == "screenshots"
@@ -66,6 +66,7 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.hilt.android.testing)
     ksp(libs.hilt.compiler)
+    ksp(libs.kotlin.metadata.jvm)
 }
 
 val storeScreenshotSequence = listOf(
@@ -87,8 +88,6 @@ val bashExecutable: String? by lazy {
     if (!isWindows) {
         "bash"
     } else {
-        // "bash" on the Windows PATH is the WSL stub, which cannot see the Windows paths
-        // these scripts build. Use Git for Windows' bash, which sits next to git.exe.
         val gitDirectory = System.getenv("PATH").orEmpty().split(File.pathSeparator)
             .map { File(it, "git.exe") }.firstOrNull { it.isFile }?.parentFile?.parentFile
         listOfNotNull(
@@ -153,13 +152,8 @@ tasks.register("captureStoreScreenshots") {
     description = "Captures and frames the store screenshots on the emulator ANDROID_SERIAL " +
         "names (generateStoreScreenshots starts the emulators). The device class is detected " +
         "from the device's own screen."
-    // The screenshots build type is a signed copy of release, so the captures show the app
-    // as it ships rather than a debug build.
     dependsOn(":app:installScreenshots", "installScreenshots")
 
-    // This project has the configuration cache enabled, so everything the action needs is
-    // captured here as plain values. Neither Project nor build-script functions may be
-    // referenced from doLast - hence the local helpers below.
     val rootDirectory = project.rootDir
     val rawDirectory = layout.buildDirectory.dir("store-screenshots/raw").get().asFile
     val buildDirectory = layout.buildDirectory.dir("store-screenshots").get().asFile
@@ -190,10 +184,6 @@ tasks.register("captureStoreScreenshots") {
             return if (w == null || h == null) null else w to h
         }
 
-        // Resolve the skin from the captured image rather than hardcoding a device: the
-        // screenshot is composited at native size, so only a skin whose display matches can
-        // frame it correctly. Where several skins share a resolution, prefer the one whose
-        // folder name the AVD is named after.
         fun skinFor(width: Int, height: Int, sdkDirectory: String, avdName: String): File {
             val skinsRoot = File(sdkDirectory, "skins")
             val layouts = skinsRoot.listFiles().orEmpty().sortedBy { it.name }.flatMap { dir ->
@@ -211,7 +201,6 @@ tasks.register("captureStoreScreenshots") {
             } ?: fitting.first()).parentFile
         }
 
-        // deviceX, deviceY
         fun parseSkinLayout(layoutFile: File): IntArray {
             val text = layoutFile.readText()
             val layoutsIndex = text.indexOf("layouts {")
@@ -225,8 +214,6 @@ tasks.register("captureStoreScreenshots") {
             return intArrayOf(deviceX, deviceY)
         }
 
-        // Emulator skins are .webp, which ImageIO cannot read on its own; ImageMagick is
-        // already required for the GIFs, so it converts them too.
         fun readSkinImage(skinDir: File, name: String, bash: String): BufferedImage {
             val converted = File(rawDirectory.parentFile, "skin-${skinDir.name}-$name.png")
             runCommand(bash, "-lc", "magick '${File(skinDir, "$name.webp")}' '$converted'")
@@ -264,10 +251,6 @@ tasks.register("captureStoreScreenshots") {
             return canvas
         }
 
-        // A capture can come back all black when the emulator's graphics service is unhealthy
-        // (it crash-loops as "android.hardware" in logcat). The test still passes, because the
-        // view hierarchy is fine, so nothing else notices. Only the app's own area is sampled:
-        // the status bar and gesture handle carry enough colours to mask a black window.
         fun isBlank(file: File): Boolean {
             val image = ImageIO.read(file)
                 ?: throw GradleException("Could not read the capture ${file.name}")
@@ -293,8 +276,6 @@ tasks.register("captureStoreScreenshots") {
         val testAppId = "com.thomaskuenneth.tkweek.screenshots"
         val runner = "com.thomaskuenneth.tkweek.screenshots.HiltTestRunner"
 
-        // The GIF script runs at the very end, but what it needs is checked now: finding out
-        // about a missing tool after the capture run has already happened wastes minutes.
         val bash = resolvedBash ?: throw GradleException(bashMissing)
         val gifScript = File(rootDirectory, "scripts/create_gif.sh")
         val foldableScript = File(rootDirectory, "scripts/open_foldable.sh")
@@ -309,12 +290,8 @@ tasks.register("captureStoreScreenshots") {
 
         runCommand(bash, foldableScript.absolutePath.replace('\\', '/'))
 
-        // Emulators report the AVD they were started from; used only to pick between skins
-        // that share a display resolution.
         val avdName = runCommand(adb, "shell", "getprop", "ro.boot.qemu.avd_name")
 
-        // am instrument exits 0 even when the test fails, so the output has to be checked -
-        // otherwise the next step just reports a missing directory.
         val instrumentOutput = runCommand(
             adb, "shell", "am", "instrument", "-w",
             "-e", "class", "com.thomaskuenneth.tkweek.screenshots.StoreScreenshotTest",
@@ -376,14 +353,8 @@ tasks.register("captureStoreScreenshots") {
             logger.lifecycle("Wrote ${outputFile.relativeTo(rootDirectory)}")
         }
 
-        // Rebuild the animated GIF for this form factor - only the one that reads the
-        // directory this run just wrote. The others are built from screenshots that did not
-        // change, so rebuilding them would be pointless work and would leave modified files
-        // with no actual difference in them.
         gifNames[deviceType]?.let { gifName ->
             val gifFile = File(rootDirectory, "docs/assets/$gifName")
-            // Forward slashes: Git Bash resolves "C:/..." reliably, a backslash path not.
-            // On macOS this is already the path's own form, so the same call works there.
             runCommand(
                 bash, gifScript.absolutePath.replace('\\', '/'),
                 outputDir.absolutePath.replace('\\', '/'),

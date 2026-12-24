@@ -4,7 +4,7 @@
     android:id="@+id/date_widget_id"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSecondaryContainer"
+    android:background="@drawable/widget_background"
     android:gravity="center_horizontal"
     android:orientation="vertical"
     android:padding="8dp"

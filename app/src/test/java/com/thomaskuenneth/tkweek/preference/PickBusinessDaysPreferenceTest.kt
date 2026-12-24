@@ -9,7 +9,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import java.util.Calendar
 import androidx.preference.PreferenceManager as AndroidXPreferenceManager
@@ -24,10 +23,10 @@ class PickBusinessDaysPreferenceTest {
     )
 
     private val preference
-        get() = PickBusinessDaysPreference(context, Robolectric.buildAttributeSet().build())
+        get() = PickBusinessDaysPreference(context, null)
 
     private val dialog: PreferenceDataStore
-        get() = preference.preferenceDataStore!!
+        get() = checkNotNull(preference.preferenceDataStore) { "The preference has no data store" }
 
     private val workingWeek = setOf(
         Calendar.MONDAY, Calendar.TUESDAY, Calendar.WEDNESDAY, Calendar.THURSDAY, Calendar.FRIDAY

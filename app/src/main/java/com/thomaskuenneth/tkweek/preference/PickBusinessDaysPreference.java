@@ -38,7 +38,7 @@ public class PickBusinessDaysPreference extends MultiSelectListPreference {
         Calendar cal = Calendar.getInstance();
         cal.set(Calendar.DAY_OF_WEEK, cal.getFirstDayOfWeek());
         for (int days = 0; days < 7; days++) {
-            entries.add(Helper.FORMAT_DAY_OF_WEEK.format(cal.getTime()));
+            entries.add(Helper.getFORMAT_DAY_OF_WEEK().format(cal.getTime()));
             weekdays.add(Integer.toString(cal.get(Calendar.DAY_OF_WEEK)));
             cal.add(Calendar.DAY_OF_WEEK, 1);
         }

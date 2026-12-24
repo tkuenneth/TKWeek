@@ -1,5 +1,5 @@
 /*
- * CalendarAsyncTask.java
+ * DaysBetweenDates.kt
  *
  * Copyright 2021 MATHEMA GmbH 2021
  *           2022 - 2025 Thomas Künneth
@@ -23,20 +23,8 @@
  */
 package com.thomaskuenneth.tkweek
 
-import android.content.Context
-import android.os.AsyncTask
-import android.os.Bundle
-import com.thomaskuenneth.tkweek.databinding.DaysBetweenDatesActivityBinding
-import com.thomaskuenneth.tkweek.preference.PickBusinessDaysPreference
 import com.thomaskuenneth.tkweek.util.DateUtilities
 import java.util.Calendar
-
-private const val YEARS = "years"
-private const val MONTHS = "months"
-private const val WEEKENDS = "weekends"
-private const val WEEKS = "weeks"
-private const val BUSINESS_DAYS = "business_days"
-private const val DAYS = "days"
 
 data class DaysBetweenDates(
     val days: Int,
@@ -105,61 +93,4 @@ fun daysBetweenDates(
         if (c1.get(Calendar.MONTH) == Calendar.JANUARY) yearTurns += 1
     }
     return DaysBetweenDates(days, businessDays, weekends, weeks, monthTurns, yearTurns)
-}
-
-class CalendarAsyncTask(
-    private val context: Context,
-    private val binding: DaysBetweenDatesActivityBinding
-) : AsyncTask<Calendar, Void, Bundle>() {
-
-    @Deprecated("Deprecated in Java")
-    override fun doInBackground(vararg params: Calendar): Bundle {
-        val result = daysBetweenDates(
-            from = params[0],
-            to = params[1],
-            includeFirstDate = binding.checkboxIncludeFirstDate.isChecked,
-            businessDaysOfWeek = PickBusinessDaysPreference.getBusinessDays(context)
-        )
-        val b = Bundle()
-        b.putInt(DAYS, result.days)
-        b.putInt(BUSINESS_DAYS, result.businessDays)
-        b.putInt(WEEKENDS, result.weekends)
-        b.putInt(WEEKS, result.weeks)
-        b.putInt(MONTHS, result.months)
-        b.putInt(YEARS, result.years)
-        return b
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onPostExecute(b: Bundle) {
-        binding.firstDate.isEnabled = true
-        binding.secondDate.isEnabled = true
-        val days = b.getInt(DAYS)
-        val businessDays = b.getInt(BUSINESS_DAYS)
-        val weekends = b.getInt(WEEKENDS)
-        val weeks = b.getInt(WEEKS)
-        val months = b.getInt(MONTHS)
-        val years = b.getInt(YEARS)
-        binding.daysBetweenDatesTotal1.text = context.resources.getQuantityString(
-            R.plurals.days_between_dates_days, days, days
-        )
-        binding.daysBetweenDatesTotal2.text = context.resources.getQuantityString(
-            R.plurals.days_between_dates_business_days, businessDays, businessDays
-        )
-        binding.daysBetweenDatesWeekends.text = context.resources.getQuantityString(
-            R.plurals.days_between_dates_weekends, weekends, weekends
-        )
-        binding.daysBetweenDatesWeeks.text = if (days >= 7)
-            context.resources.getQuantityString(
-                R.plurals.days_between_dates_weeks, weeks, weeks
-            )
-        else
-            context.getString(R.string.less_than_a_week)
-        binding.daysBetweenDatesMonthTurns.text = context.resources.getQuantityString(
-            R.plurals.days_between_dates_month_turns, months, months
-        )
-        binding.daysBetweenDatesYearTurns.text = context.resources.getQuantityString(
-            R.plurals.days_between_dates_year_turns, years, years
-        )
-    }
 }

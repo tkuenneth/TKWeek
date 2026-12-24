@@ -12,7 +12,11 @@ plugins {
 }
 
 android {
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
+    }
 
     buildFeatures {
         viewBinding = true
@@ -44,10 +48,6 @@ android {
                 include = false
             }
         }
-        // Store screenshots must show the release app - the release build type stays
-        // unsigned so its APK remains the one that gets published. This build type is a
-        // signed copy of it, used only by :screenshots. Shrinking is off because a
-        // minified app forces the instrumentation module to be minified too.
         create("screenshots") {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
@@ -71,7 +71,6 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             all {
-                // Robolectric on Java 21 needs these opens; see https://robolectric.org/getting-started/
                 it.jvmArgs(
                     "--add-opens=java.base/java.lang=ALL-UNNAMED",
                     "--add-opens=java.base/java.util=ALL-UNNAMED",
@@ -148,6 +147,7 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    ksp(libs.kotlin.metadata.jvm)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.profileinstaller)
     implementation(libs.aboutlibraries.compose.m3)
@@ -167,5 +167,6 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     androidTestImplementation(libs.hilt.android.testing)
     kspAndroidTest(libs.hilt.compiler)
+    kspAndroidTest(libs.kotlin.metadata.jvm)
     debugImplementation(libs.androidx.ui.test.manifest)
 }

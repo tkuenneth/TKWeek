@@ -67,7 +67,7 @@ fun TKWeekBackAppBar(
     CenterAlignedTopAppBar(
         modifier = modifier,
         windowInsets = TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Top),
-        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+        colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,
             scrolledContainerColor = Color.Transparent
         ),

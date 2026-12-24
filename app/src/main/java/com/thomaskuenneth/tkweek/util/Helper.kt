@@ -62,48 +62,50 @@ object Helper {
         "yyyyMMdd", Locale.US
     )
 
-    @JvmField
-    val FORMAT_FULL: DateFormat = DateFormat.getDateInstance(DateFormat.FULL)
+    @JvmStatic
+    val FORMAT_FULL: DateFormat
+        get() = DateFormat.getDateInstance(DateFormat.FULL)
 
-    @JvmField
-    val FORMAT_DEFAULT: DateFormat = DateFormat.getDateInstance()
+    @JvmStatic
+    val FORMAT_DEFAULT: DateFormat
+        get() = DateFormat.getDateInstance()
 
-    @JvmField
-    val FORMAT_DATE_SHORT: DateFormat = DateFormat.getDateInstance(DateFormat.SHORT)
+    @JvmStatic
+    val FORMAT_DATE_SHORT: DateFormat
+        get() = DateFormat.getDateInstance(DateFormat.SHORT)
 
-    @JvmField
-    val FORMAT_TIME_SHORT: DateFormat = SimpleDateFormat.getTimeInstance(SimpleDateFormat.SHORT)
+    @JvmStatic
+    val FORMAT_TIME_SHORT: DateFormat
+        get() = SimpleDateFormat.getTimeInstance(SimpleDateFormat.SHORT)
 
-    @JvmField
-    val FORMAT_DAY_OF_WEEK: DateFormat = SimpleDateFormat(
-        "EEEE", Locale.getDefault()
-    )
+    @JvmStatic
+    val FORMAT_DAY_OF_WEEK: DateFormat
+        get() = SimpleDateFormat("EEEE", Locale.getDefault())
 
-    @JvmField
-    val FORMAT_DAY_OF_WEEK_SHORT: DateFormat = SimpleDateFormat(
-        "EEE", Locale.getDefault()
-    )
+    @JvmStatic
+    val FORMAT_DAY_OF_WEEK_SHORT: DateFormat
+        get() = SimpleDateFormat("EEE", Locale.getDefault())
 
-    @JvmField
-    val FORMAT_MONTH: DateFormat = SimpleDateFormat(
-        "MMMM",
-        Locale.getDefault()
-    )
+    @JvmStatic
+    val FORMAT_MONTH: DateFormat
+        get() = SimpleDateFormat("MMMM", Locale.getDefault())
 
-    @JvmField
-    val FORMAT_MONTH_SHORT: DateFormat = SimpleDateFormat(
-        "MMM", Locale.getDefault()
-    )
+    @JvmStatic
+    val FORMAT_MONTH_SHORT: DateFormat
+        get() = SimpleDateFormat("MMM", Locale.getDefault())
 
-    @JvmField
-    val FORMAT_DATE_TIME_SHORT: DateFormat = DateFormat
-        .getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+    @JvmStatic
+    val FORMAT_DATE_TIME_SHORT: DateFormat
+        get() = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
 
-    @JvmField
-    val FORMAT_EEE_D_MMM_YYYY: DateFormat = SimpleDateFormat(
-        android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEddMMMyyyy"),
-        Locale.getDefault()
-    )
+    @JvmStatic
+    val FORMAT_EEE_D_MMM_YYYY: DateFormat
+        get() = SimpleDateFormat(
+            android.text.format.DateFormat.getBestDateTimePattern(
+                Locale.getDefault(), "EEEddMMMyyyy"
+            ),
+            Locale.getDefault()
+        )
 
     @JvmStatic
     fun getInfinitySymbol(context: Context): String? {

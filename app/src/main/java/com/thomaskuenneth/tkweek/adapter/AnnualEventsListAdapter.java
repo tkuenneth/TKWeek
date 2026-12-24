@@ -355,13 +355,13 @@ public class AnnualEventsListAdapter extends BaseAdapter implements Comparator<E
     public String getDateAsString(Event event, Context context) {
         Calendar cal = DateUtilities.getCalendar(event);
         Date calTime = cal.getTime();
-        String dateAsString = Helper.FORMAT_FULL.format(calTime);
+        String dateAsString = Helper.getFORMAT_FULL().format(calTime);
         if (event.occurrences > 0) {
             if (event instanceof Birthday) {
                 long diffDays = DateUtilities.diffDayPeriods(today_cal, cal);
-                return context.getString(diffDays < 0 ? R.string.birthday_past : R.string.birthday_future, event.occurrences, Helper.FORMAT_DAY_OF_WEEK.format(calTime), Helper.FORMAT_MONTH.format(calTime), event.getDay(), event.getYear() - event.occurrences);
+                return context.getString(diffDays < 0 ? R.string.birthday_past : R.string.birthday_future, event.occurrences, Helper.getFORMAT_DAY_OF_WEEK().format(calTime), Helper.getFORMAT_MONTH().format(calTime), event.getDay(), event.getYear() - event.occurrences);
             } else if (event instanceof Anniversary) {
-                return context.getResources().getQuantityString(R.plurals.template_anniversary, event.occurrences, event.occurrences, Helper.FORMAT_DAY_OF_WEEK.format(calTime), Helper.FORMAT_MONTH.format(calTime), event.getDay(), event.getYear() - event.occurrences);
+                return context.getResources().getQuantityString(R.plurals.template_anniversary, event.occurrences, event.occurrences, Helper.getFORMAT_DAY_OF_WEEK().format(calTime), Helper.getFORMAT_MONTH().format(calTime), event.getDay(), event.getYear() - event.occurrences);
             }
         }
         return dateAsString;
@@ -443,7 +443,6 @@ public class AnnualEventsListAdapter extends BaseAdapter implements Comparator<E
         }
         if (!prefs.getBoolean("hide_builtin_events", false)) {
             if (addSimpleEvents(context, TKWeekUtils.NETHERLANDS, nationalEvents_NL, year)) {
-                // until 2013 Koninginnedag, then Koningsdag
                 int day;
                 int resId;
                 if (year <= 2013) {
@@ -557,27 +556,20 @@ public class AnnualEventsListAdapter extends BaseAdapter implements Comparator<E
             add(new FixedEvent(easter, context.getString(R.string.ostermontag), true), false);
             easter.add(Calendar.DAY_OF_YEAR, -3);
             add(new FixedEvent(easter, context.getString(R.string.karfreitag), true), false);
-            // Palm sunday: easter - 7 days (-2 - 5)
             easter.add(Calendar.DAY_OF_YEAR, -5);
             add(new FixedEvent(easter, context.getString(R.string.palmsonntag), true), false);
-            // Thursday before Shrove Tuesday (Shrove Monday would be -41)
             easter.add(Calendar.DAY_OF_YEAR, -45);
             add(new FixedEvent(easter, context.getString(R.string.weiberfastnacht), true), false);
-            // Shrove Monday (4 days from Thursday til Monday)
             easter.add(Calendar.DAY_OF_YEAR, 4);
             add(new FixedEvent(easter, context.getString(R.string.rosenmontag), true), false);
-            // Ash Wednesday
             easter.add(Calendar.DAY_OF_YEAR, 2);
             if (DateUtilities.isWesternChurchesSet(context)) {
                 add(new FixedEvent(easter, context.getString(R.string.aschermittwoch), true), false);
             }
-            // Ascension of Jesus
-            easter.add(Calendar.DAY_OF_YEAR, 85); // 39 + 46
+            easter.add(Calendar.DAY_OF_YEAR, 85);
             add(new FixedEvent(easter, context.getString(R.string.christi_himmelfahrt), true), false);
-            // Pentecost
             easter.add(Calendar.DAY_OF_YEAR, 10);
             add(new FixedEvent(easter, context.getString(R.string.pfingsten), true), false);
-            // All Saints: in orthodox churches after Pentecost, otherwise Nov. 1
             if (DateUtilities.isWesternChurchesSet(context)) {
                 add(new FixedEvent(DateUtilities.getCalendar(year, Calendar.NOVEMBER, 1), context.getString(R.string.allerheiligen), true), false);
             } else {
@@ -585,10 +577,8 @@ public class AnnualEventsListAdapter extends BaseAdapter implements Comparator<E
                 cal.add(Calendar.DAY_OF_YEAR, 7);
                 add(new FixedEvent(cal, context.getString(R.string.allerheiligen), true), false);
             }
-            // Whit Monday
             easter.add(Calendar.DAY_OF_YEAR, 1);
             add(new FixedEvent(easter, context.getString(R.string.pfingstmontag), true), false);
-            // Corpus Christi (10 instead of 11 due to Whit Monday)
             easter.add(Calendar.DAY_OF_YEAR, 10);
             add(new FixedEvent(easter, context.getString(R.string.fronleichnam), true), false);
         }

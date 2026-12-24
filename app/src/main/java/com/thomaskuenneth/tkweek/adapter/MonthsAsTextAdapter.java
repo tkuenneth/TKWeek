@@ -50,7 +50,7 @@ public class MonthsAsTextAdapter extends BaseAdapter {
         cal.set(Calendar.DAY_OF_MONTH, 1);
         for (int m = 0; m < 12; m++) {
             cal.set(Calendar.MONTH, m);
-            months[m] = Helper.FORMAT_MONTH_SHORT.format(cal.getTime());
+            months[m] = Helper.getFORMAT_MONTH_SHORT().format(cal.getTime());
         }
     }
 

@@ -31,7 +31,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.BitmapFactory;
+import android.graphics.drawable.Icon;
 import android.os.Build;
 import android.os.PowerManager;
 import android.preference.PreferenceManager;
@@ -39,6 +39,7 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.StyleSpan;
 
+import androidx.annotation.VisibleForTesting;
 import androidx.core.app.NotificationCompat;
 
 import com.thomaskuenneth.tkweek.util.Helper;
@@ -48,6 +49,7 @@ import com.thomaskuenneth.tkweek.types.Event;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.concurrent.Executor;
 
 public class AlarmReceiver extends BroadcastReceiver {
 
@@ -60,9 +62,20 @@ public class AlarmReceiver extends BroadcastReceiver {
     public static final String KEY_CANCEL_NOTIFICATION = "cancelNotification";
 
     private static final String KEY_NOTIFICATIONS_OFFSET_FROM = "notificationsOffsetFrom";
-    private static final String KEY_NOTIFICATIONS_OFFSET_TO = "notificationsOffsetTo";
+    static final String KEY_NOTIFICATIONS_OFFSET_TO = "notificationsOffsetTo";
     private static final String KEY_NOTIFICATIONS_MIN_GROUP = "notificationsMinGroup";
     private static final String KEY_PLAY_SOUND = "playSound";
+
+    private final Executor executor;
+
+    public AlarmReceiver() {
+        this(work -> new Thread(work).start());
+    }
+
+    @VisibleForTesting
+    AlarmReceiver(Executor executor) {
+        this.executor = executor;
+    }
 
     @Override
     public void onReceive(final Context context, Intent intent) {
@@ -72,7 +85,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         final PowerManager.WakeLock wl = pm.newWakeLock(
                 PowerManager.PARTIAL_WAKE_LOCK, TAG);
         final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        wl.acquire(10 * 60 * 1000L /*10 minutes*/);
+        wl.acquire(10 * 60 * 1000L);
         Runnable r = () -> {
             Calendar calFrom = Calendar.getInstance();
             int offsetFrom = prefs.getInt(KEY_NOTIFICATIONS_OFFSET_FROM, 0);
@@ -101,15 +114,12 @@ public class AlarmReceiver extends BroadcastReceiver {
                 builders.add(b);
             }
             if (groupNotifications) {
-                NotificationCompat.Builder summary = createBuilder(context,
-                        when,
-                        R.drawable.ic_tkweek_one_sheet_no_gradients);
+                NotificationCompat.Builder summary = createSummaryBuilder(context, when);
                 String mContentTitle = context.getResources()
                         .getQuantityString(R.plurals.number_of_events, numEvents, numEvents);
                 summary.setGroup("tkweek");
                 summary.setContentTitle(mContentTitle);
                 summary.setGroupSummary(true);
-                summary.setLargeIcon(BitmapFactory.decodeResource(context.getResources(), R.mipmap.ic_launcher));
                 NotificationCompat.InboxStyle style = new NotificationCompat.InboxStyle();
                 for (int i = builders.size() - 1; i >= 0; i--) {
                     String s = String.format("%s   %s",
@@ -156,10 +166,14 @@ public class AlarmReceiver extends BroadcastReceiver {
                 int _id = builder.getExtras().getInt(KEY_CANCEL_NOTIFICATION);
                 nm.notify(_id, builder.build());
             }
-            wl.release();
         };
-        Thread t = new Thread(r);
-        t.start();
+        executor.execute(() -> {
+            try {
+                r.run();
+            } finally {
+                wl.release();
+            }
+        });
     }
 
     private static NotificationCompat.Builder createBuilder(Context context, long when, int smallIcon) {
@@ -184,5 +198,11 @@ public class AlarmReceiver extends BroadcastReceiver {
 
     private static synchronized int getNextId() {
         return id++;
+    }
+
+    @VisibleForTesting
+    static NotificationCompat.Builder createSummaryBuilder(Context context, long when) {
+        return createBuilder(context, when, R.drawable.ic_tkweek_one_sheet_no_gradients)
+                .setLargeIcon(Icon.createWithResource(context, R.mipmap.ic_launcher));
     }
 }

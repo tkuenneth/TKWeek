@@ -75,8 +75,14 @@ android {
                     .withPathSensitivity(PathSensitivity.RELATIVE)
                     .withPropertyName("artwork")
                 it.inputs.files(
+                    rootProject.file(".idea/icon.svg"),
+                    rootProject.file("docs/favicon.svg"),
+                    fileTree("src/main/res") { include("drawable/**", "mipmap*/**", "values/ic_launcher_background.xml") },
+                ).withPathSensitivity(PathSensitivity.RELATIVE)
+                    .withPropertyName("icons")
+                it.inputs.files(
                     rootProject.file("fastlane/metadata/android/en-US").let { listing ->
-                        listOf("title.txt", "short_description.txt", "images/featureGraphic.png").map(listing::resolve)
+                        listOf("title.txt", "short_description.txt", "images/icon.png", "images/featureGraphic.png").map(listing::resolve)
                     }
                 ).withPathSensitivity(PathSensitivity.RELATIVE)
                     .withPropertyName("listing")

@@ -3,7 +3,6 @@ package com.thomaskuenneth.tkweek
 import java.io.File
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
@@ -15,24 +14,54 @@ class ArtworkTest {
     val output = TemporaryFolder()
 
     @Test
-    fun theScript_writesTheCommittedGraphics_byteForByte() {
-        listOf(PYTHON, "rsvg-convert", "magick").forEach { tool ->
-            assumeTrue("$tool is not available", isAvailable(tool))
-        }
+    fun theGraphicsScript_writesTheCommittedFiles_byteForByte() {
+        assertWriteTheCommittedFiles(
+            "render_graphics.py",
+            listOf(
+                "fastlane/metadata/android/en-US/images/featureGraphic.png",
+                "artwork/GitHub social media preview.png",
+            ),
+        )
+    }
 
-        val process = ProcessBuilder(
-            PYTHON, "-I", File("../artwork/render_graphics.py").path, output.root.path
-        ).redirectErrorStream(true).start()
+    @Test
+    fun theAppIconScript_writesTheCommittedFiles_byteForByte() {
+        assertWriteTheCommittedFiles(
+            "render_app_icon.py",
+            listOf(
+                "app/src/main/res/drawable/custom_list_item.xml",
+                "app/src/main/res/drawable/list_activated_background.xml",
+                "app/src/main/res/drawable/rounded_background_bottom.xml",
+                "app/src/main/res/drawable/rounded_background_top.xml",
+                "app/src/main/res/drawable/widget_background.xml",
+                "app/src/main/res/drawable/ic_launcher_foreground.xml",
+                "app/src/main/res/drawable/ic_tkweek_monochrome.xml",
+                "app/src/main/res/drawable/ic_tkweek_no_gradients.xml",
+                "app/src/main/res/drawable/ic_tkweek_one_sheet_no_gradients.xml",
+                "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+                "app/src/main/res/mipmap-anydpi/ic_launcher.xml",
+                "app/src/main/res/values/ic_launcher_background.xml",
+                "artwork/TKWeek_no_gradients.svg",
+                "artwork/TKWeek_monochrome.svg",
+                ".idea/icon.svg",
+                "docs/favicon.svg",
+                "fastlane/metadata/android/en-US/images/icon.png",
+            ),
+        )
+    }
+
+    private fun assertWriteTheCommittedFiles(script: String, files: List<String>) {
+        listOf(PYTHON, "rsvg-convert", "magick").forEach { assumeTrue("$it is not available", isAvailable(it)) }
+
+        val process = ProcessBuilder(PYTHON, "-I", File("../artwork/$script").path, output.root.path)
+            .redirectErrorStream(true).start()
         val log = process.inputStream.bufferedReader().readText()
-        assertEquals("The script failed: $log", 0, process.waitFor())
+        assertEquals("$script failed: $log", 0, process.waitFor())
 
-        listOf(FEATURE_GRAPHIC, GITHUB_PREVIEW).forEach { name ->
-            val written = File(output.root, name)
-            assertTrue("The script does not write $name", written.isFile)
-            assertArrayEquals(
-                "$name differs from what the script writes",
-                File("../$name").readBytes(), written.readBytes()
-            )
+        val written = output.root.walkTopDown().filter { it.isFile }.map { it.relativeTo(output.root).invariantSeparatorsPath }
+        assertEquals("$script writes other files", files.toSet(), written.toSet())
+        files.forEach { file ->
+            assertArrayEquals("$file differs from what $script writes", File(output.root, file).readBytes(), File("../$file").readBytes())
         }
     }
 
@@ -41,8 +70,5 @@ class ArtworkTest {
 
     private companion object {
         const val PYTHON = "python3"
-        const val FEATURE_GRAPHIC =
-            "fastlane/metadata/android/en-US/images/featureGraphic.png"
-        const val GITHUB_PREVIEW = "artwork/GitHub social media preview.png"
     }
 }

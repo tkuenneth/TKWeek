@@ -128,6 +128,12 @@ kotlin {
     }
 }
 
+aboutLibraries {
+    collect {
+        configPath = file("../config")
+    }
+}
+
 dependencies {
     baselineProfile(project(":baselineprofile"))
 

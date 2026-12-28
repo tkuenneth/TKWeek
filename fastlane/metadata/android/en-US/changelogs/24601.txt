@@ -1,0 +1,5 @@
+- User events can now be edited: touch and hold an event, then tap Edit
+- Deleting user events works again
+- User events outside the listed period are now kept when you save another one
+- The daily notification shows its picture on Android 9, too
+- The daily check for events is more efficient

@@ -1,0 +1,5 @@
+- Eigene Ereignisse lassen sich jetzt bearbeiten: Ereignis gedrückt halten, dann auf Bearbeiten tippen
+- Eigene Ereignisse lassen sich wieder löschen
+- Eigene Ereignisse außerhalb des angezeigten Zeitraums bleiben jetzt erhalten, wenn du ein weiteres speicherst
+- Die tägliche Benachrichtigung zeigt ihr Bild auch unter Android 9
+- Die tägliche Prüfung auf Ereignisse arbeitet effizienter

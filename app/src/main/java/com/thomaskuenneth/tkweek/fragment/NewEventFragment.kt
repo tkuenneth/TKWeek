@@ -29,15 +29,18 @@ import android.widget.CheckBox
 import android.widget.DatePicker
 import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
+import androidx.core.os.BundleCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
 import com.thomaskuenneth.tkweek.R
+import com.thomaskuenneth.tkweek.types.Event
 import com.thomaskuenneth.tkweek.util.DateUtilities
 import com.thomaskuenneth.tkweek.util.Helper.DATE
 
 const val REQUEST_KEY_NEW_EVENT_FRAGMENT = "NewEventFragment"
 const val ANNUALLY_REPEATING = "annuallyRepeatring"
 const val DESCR = "descr"
+const val EVENT = "event"
 
 class NewEventFragment : DialogFragment() {
 
@@ -46,10 +49,16 @@ class NewEventFragment : DialogFragment() {
         val picker = view.findViewById<DatePicker>(R.id.new_event_date)
         val descr = view.findViewById<EditText>(R.id.new_event_descr)
         val annuallyRepeating = view.findViewById<CheckBox>(R.id.new_event_annually_repeating)
+        val event = arguments?.let { BundleCompat.getParcelable(it, EVENT, Event::class.java) }
+        if (event != null) {
+            descr.setText(event.descr)
+            annuallyRepeating.isChecked = event.annuallyRepeating
+            picker.updateDate(event.year, event.month, event.day)
+        }
         descr.requestFocus()
         return AlertDialog.Builder(requireContext())
             .setView(view)
-            .setTitle(getString(R.string.new_event))
+            .setTitle(getString(if (event == null) R.string.new_event else R.string.edit_event))
             .setPositiveButton(
                 android.R.string.ok
             ) { _, _ ->
@@ -64,11 +73,18 @@ class NewEventFragment : DialogFragment() {
                     s.ifEmpty { getString(R.string.no_description) }
                 )
                 result.putBoolean(ANNUALLY_REPEATING, annuallyRepeating.isChecked)
+                result.putParcelable(EVENT, event)
                 setFragmentResult(REQUEST_KEY_NEW_EVENT_FRAGMENT, result)
             }
             .setNegativeButton(
                 android.R.string.cancel
             ) { _, _ -> }
             .create()
+    }
+
+    companion object {
+        fun forEditing(event: Event) = NewEventFragment().apply {
+            arguments = Bundle().apply { putParcelable(EVENT, event) }
+        }
     }
 }

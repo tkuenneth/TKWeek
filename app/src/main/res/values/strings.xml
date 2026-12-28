@@ -289,6 +289,7 @@ access your contacts data to display birthdays and anniversaries. You can deacti
     <string name="heiliger_abend">Christmas Eve</string>
     <string name="neujahr">New Year</string>
     <string name="new_event">New user event</string>
+    <string name="edit_event">Edit user event</string>
     <string name="annual_event_backup_restore">Backup / Restore</string>
     <string name="mark_as_day_off">Mark as a day off</string>
     <string name="remove_day_off_tag">Remove day off tag</string>

@@ -78,6 +78,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 public class AnnualEventsListAdapter extends BaseAdapter implements Comparator<Event> {
 
@@ -174,6 +175,7 @@ public class AnnualEventsListAdapter extends BaseAdapter implements Comparator<E
     private final String search;
     private final Seasons seasons;
     private final List<Event> data;
+    private final List<Event> userEvents = new ArrayList<>();
     private final LayoutInflater mInflater;
     private final Calendar today_cal;
     private final Calendar calFrom;
@@ -239,22 +241,43 @@ public class AnnualEventsListAdapter extends BaseAdapter implements Comparator<E
         return calTo;
     }
 
-    public void deleteSimilar(Event event) {
-        String runtimeID = event.runtimeID;
-        List<Event> events = new ArrayList<>();
-        events.add(event);
-        if (runtimeID != null) {
-            for (Event e : data) {
-                if (runtimeID.equals(e.runtimeID)) {
-                    events.add(e);
+    public Event getStoredEvent(Event listed) {
+        if (listed.runtimeID != null) {
+            for (Event event : userEvents) {
+                if (listed.runtimeID.equals(event.runtimeID)) {
+                    return event;
                 }
             }
         }
-        data.removeAll(events);
-        notifyDataSetChanged();
+        return null;
+    }
+
+    public void deleteUserEvent(Event stored) {
+        for (Event event : userEvents) {
+            if (isSameUserEvent(event, stored)) {
+                userEvents.remove(event);
+                data.removeIf(listed -> event.runtimeID.equals(listed.runtimeID));
+                notifyDataSetChanged();
+                return;
+            }
+        }
+    }
+
+    private static boolean isSameUserEvent(Event a, Event b) {
+        return a.descr.equals(b.descr)
+                && a.annuallyRepeating == b.annuallyRepeating
+                && a.getYear() == b.getYear()
+                && a.getMonth() == b.getMonth()
+                && a.getDay() == b.getDay();
+    }
+
+    public boolean hasEventNamed(String description) {
+        return Stream.concat(data.stream(), userEvents.stream())
+                .anyMatch(event -> description.equals(event.descr));
     }
 
     public void addEventNoCheck(Event event) {
+        userEvents.add(event);
         data.add(event);
         notifyDataSetChanged();
     }
@@ -410,22 +433,19 @@ public class AnnualEventsListAdapter extends BaseAdapter implements Comparator<E
     public boolean saveUserEvents(Writer writer) {
         boolean success = false;
         try (BufferedWriter bw = new BufferedWriter(writer)) {
-            for (int i = 0; i < getCount(); i++) {
-                Event event = (Event) getItem(i);
-                if (!event.builtin && !event.cloned) {
-                    String description = event.descr;
-                    if (!event.annuallyRepeating) {
-                        description += FIXED_EVENT;
-                    }
-                    bw.write(description);
-                    bw.newLine();
-                    bw.write(Integer.toString(event.getYear()));
-                    bw.newLine();
-                    bw.write(Integer.toString(event.getMonth()));
-                    bw.newLine();
-                    bw.write(Integer.toString(event.getDay()));
-                    bw.newLine();
+            for (Event event : userEvents) {
+                String description = event.descr;
+                if (!event.annuallyRepeating) {
+                    description += FIXED_EVENT;
                 }
+                bw.write(description);
+                bw.newLine();
+                bw.write(Integer.toString(event.getYear()));
+                bw.newLine();
+                bw.write(Integer.toString(event.getMonth()));
+                bw.newLine();
+                bw.write(Integer.toString(event.getDay()));
+                bw.newLine();
             }
             success = true;
         } catch (IOException e) {
@@ -677,8 +697,11 @@ public class AnnualEventsListAdapter extends BaseAdapter implements Comparator<E
                                 forceLoaded = true;
                             }
                         }
-                        String runtimeID = annuallyRepeating ? UUID.randomUUID().toString() : null;
+                        String runtimeID = UUID.randomUUID().toString();
                         int intYear = Integer.parseInt(strYear);
+                        int intMonth = Integer.parseInt(month);
+                        int intDay = Integer.parseInt(day);
+                        userEvents.add(new Event(descr, intYear, intMonth, intDay, false, annuallyRepeating, Event.DEFAULT_COLOUR, Event.DEFAULT_CALENDAR, runtimeID));
                         int _from;
                         int _to;
                         if (annuallyRepeating) {
@@ -689,7 +712,7 @@ public class AnnualEventsListAdapter extends BaseAdapter implements Comparator<E
                             _to = intYear;
                         }
                         for (int year = _from; year <= _to; year++) {
-                            add(new Event(descr, year, Integer.parseInt(month), Integer.parseInt(day), false, annuallyRepeating, Event.DEFAULT_COLOUR, Event.DEFAULT_CALENDAR, runtimeID, year != _from), forceLoaded);
+                            add(new Event(descr, year, intMonth, intDay, false, annuallyRepeating, Event.DEFAULT_COLOUR, Event.DEFAULT_CALENDAR, runtimeID), forceLoaded);
                         }
                     }
                 }

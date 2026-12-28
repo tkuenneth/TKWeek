@@ -226,6 +226,7 @@
     <string name="heiliger_abend">Heiliger Abend</string>
     <string name="neujahr">Neujahr</string>
     <string name="new_event">Neues eigenes Ereignis</string>
+    <string name="edit_event">Eigenes Ereignis bearbeiten</string>
     <string name="annual_event_backup_restore">Sichern / Wiederherstellen</string>
     <string name="mark_as_day_off">Als Ruhetag kennzeichnen</string>
     <string name="remove_day_off_tag">Ruhetagsmarkierung entfernen</string>

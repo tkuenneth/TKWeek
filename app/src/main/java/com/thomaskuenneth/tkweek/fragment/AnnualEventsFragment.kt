@@ -43,6 +43,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import androidx.core.content.edit
+import androidx.core.os.BundleCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -79,6 +80,7 @@ import java.util.Date
 
 private const val TAG = "AnnualEventsFragment"
 
+private val MENU_EDIT = R.string.edit
 private val MENU_DELETE = R.string.menu_delete
 private val MENU_DAYS_BETWEEN_DATES = R.string.days_between_dates_activity_text1
 private val MENU_MARK_AS_DAY_OFF = R.string.mark_as_day_off
@@ -118,16 +120,13 @@ class AnnualEventsFragment : TKWeekBaseFragment<EventsBinding>(), AdapterView.On
             val annuallyRepeating = bundle.getBoolean(ANNUALLY_REPEATING, false)
             val date = bundle.getSerializable(DATE)
             val event = Event(description, date as Date, annuallyRepeating)
-            lifecycleScope.launch {
-                val context = requireContext()
-                val adapter = withContext(Dispatchers.IO) {
-                    AnnualEventsListAdapter.create(context, null)
+            val original = BundleCompat.getParcelable(bundle, EVENT, Event::class.java)
+            updateUserEvents { context ->
+                if (original == null) {
+                    addEventNoCheck(event)
+                } else {
+                    replaceUserEvent(context, this, original, event)
                 }
-                adapter.addEventNoCheck(event)
-                withContext(Dispatchers.IO) {
-                    adapter.save(context)
-                }
-                setListAdapterLoadEvents(false, annualEventsViewModel.searchQuery.value)
             }
         }
     }
@@ -320,7 +319,8 @@ class AnnualEventsFragment : TKWeekBaseFragment<EventsBinding>(), AdapterView.On
         val item = listAdapter?.getItem(mi.position) as Event
         val date = DateUtilities.getCalendar(item).time
         menu.setHeaderTitle(item.descr)
-        if (!item.builtin) {
+        if (listAdapter?.getStoredEvent(item) != null) {
+            menu.add(Menu.NONE, MENU_EDIT, Menu.NONE, MENU_EDIT)
             menu.add(Menu.NONE, MENU_DELETE, Menu.NONE, MENU_DELETE)
         }
         menu.add(
@@ -343,16 +343,16 @@ class AnnualEventsFragment : TKWeekBaseFragment<EventsBinding>(), AdapterView.On
         val event = listAdapter?.getItem(mi.position) as Event
         val date = DateUtilities.getCalendar(event).time
         return when (item.itemId) {
+            MENU_EDIT -> {
+                listAdapter?.getStoredEvent(event)?.let {
+                    showDialog(NewEventFragment.forEditing(it))
+                }
+                true
+            }
+
             MENU_DELETE -> {
-                viewLifecycleOwner.lifecycleScope.launch {
-                    val context = requireContext()
-                    withContext(Dispatchers.IO) {
-                        AnnualEventsListAdapter.create(context, null).apply {
-                            deleteSimilar(event)
-                            save(context)
-                        }
-                    }
-                    setListAdapterLoadEvents(false, annualEventsViewModel.searchQuery.value)
+                listAdapter?.getStoredEvent(event)?.let { stored ->
+                    updateUserEvents { deleteUserEvent(stored) }
                 }
                 true
             }
@@ -454,6 +454,21 @@ class AnnualEventsFragment : TKWeekBaseFragment<EventsBinding>(), AdapterView.On
         binding.searchField.clearFocus()
     }
 
+    private fun updateUserEvents(change: AnnualEventsListAdapter.(Context) -> Unit) {
+        lifecycleScope.launch {
+            val context = requireContext()
+            withContext(Dispatchers.IO) {
+                AnnualEventsListAdapter.create(context, null).apply {
+                    change(context)
+                    save(context)
+                }
+            }
+            if (backing != null) {
+                setListAdapterLoadEvents(false, annualEventsViewModel.searchQuery.value)
+            }
+        }
+    }
+
     private fun setListAdapterLoadEvents(restore: Boolean, search: String?) {
         loadEventsJob?.cancel()
         viewModel.setShouldShowProgressIndicator(true)
@@ -547,6 +562,22 @@ class AnnualEventsFragment : TKWeekBaseFragment<EventsBinding>(), AdapterView.On
             )
             prefs.edit {
                 putBoolean(getPreferencesKey(event), holiday)
+            }
+        }
+
+        internal fun replaceUserEvent(
+            context: Context,
+            adapter: AnnualEventsListAdapter,
+            original: Event,
+            changed: Event
+        ) {
+            adapter.deleteUserEvent(original)
+            adapter.addEventNoCheck(changed)
+            if (isHoliday(context, original)) {
+                setHoliday(context, changed, true)
+                if (!adapter.hasEventNamed(original.descr)) {
+                    setHoliday(context, original, false)
+                }
             }
         }
 

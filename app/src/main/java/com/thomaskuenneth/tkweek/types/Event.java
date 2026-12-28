@@ -41,7 +41,6 @@ public class Event implements Parcelable {
     public int color;
     public String calendarName;
     public String runtimeID;
-    public boolean cloned;
     public int occurrences;
 
     private int year, month, day;
@@ -96,7 +95,7 @@ public class Event implements Parcelable {
                  int color,
                  String calendarName,
                  String runtimeID) {
-        this(descr, year, month, day, builtin, annuallyRepeating, color, calendarName, runtimeID, false);
+        this(descr, year, month, day, builtin, annuallyRepeating, color, calendarName, runtimeID, 0);
     }
 
     public Event(String descr,
@@ -106,18 +105,6 @@ public class Event implements Parcelable {
                  int color,
                  String calendarName,
                  String runtimeID,
-                 boolean cloned) {
-        this(descr, year, month, day, builtin, annuallyRepeating, color, calendarName, runtimeID, cloned, 0);
-    }
-
-    public Event(String descr,
-                 int year, int month, int day,
-                 boolean builtin,
-                 boolean annuallyRepeating,
-                 int color,
-                 String calendarName,
-                 String runtimeID,
-                 boolean cloned,
                  int occurrences) {
         this.descr = descr;
         this.year = year;
@@ -128,7 +115,6 @@ public class Event implements Parcelable {
         this.color = color;
         this.calendarName = calendarName;
         this.runtimeID = runtimeID;
-        this.cloned = cloned;
         this.occurrences = occurrences;
     }
 
@@ -167,7 +153,6 @@ public class Event implements Parcelable {
             int color = in.readInt();
             String calendarName = in.readString();
             String runtimeID = in.readString();
-            boolean cloned = in.readInt() == 1;
             int occurrences = in.readInt();
             return new Event(descr,
                     year,
@@ -178,7 +163,6 @@ public class Event implements Parcelable {
                     color,
                     calendarName,
                     runtimeID,
-                    cloned,
                     occurrences);
         }
 
@@ -199,7 +183,6 @@ public class Event implements Parcelable {
                 color + " - " +
                 calendarName + " - " +
                 runtimeID + " - " +
-                cloned + " - " +
                 occurrences;
     }
 
@@ -219,7 +202,6 @@ public class Event implements Parcelable {
         dest.writeInt(color);
         dest.writeString(calendarName);
         dest.writeString(runtimeID);
-        dest.writeInt(cloned ? 1 : 0);
         dest.writeInt(occurrences);
     }
 }

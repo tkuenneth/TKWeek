@@ -25,19 +25,20 @@ fi
 # Downscale for web (full-res morph is impractically slow)
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
+if command -v cygpath >/dev/null; then IM_TMP=$(cygpath -m "$TMP"); else IM_TMP=$TMP; fi
 
 echo "Found ${#files[@]} PNGs in $SRC"
 for f in "${files[@]}"; do
-  "$IM" "$SRC/$f" -resize 675x "$TMP/$f"
+  "$IM" "$SRC/$f" -resize 675x "$IM_TMP/$f"
 done
 
 last_index=$(( ${#files[@]} - 1 ))
 args=(-loop 0)
 for ((i = 0; i < last_index; i++)); do
-  args+=( '(' -delay 100 "$TMP/${files[i]}" ')' '(' -delay 10 "$TMP/${files[i]}" "$TMP/${files[i+1]}" -morph 10 ')' )
+  args+=( '(' -delay 100 "$IM_TMP/${files[i]}" ')' '(' -delay 10 "$IM_TMP/${files[i]}" "$IM_TMP/${files[i+1]}" -morph 10 ')' )
 done
-args+=( '(' -delay 100 "$TMP/${files[last_index]}" ')' )
-args+=( '(' -delay 10 "$TMP/${files[last_index]}" "$TMP/${files[0]}" -morph 10 ')' )
+args+=( '(' -delay 100 "$IM_TMP/${files[last_index]}" ')' )
+args+=( '(' -delay 10 "$IM_TMP/${files[last_index]}" "$IM_TMP/${files[0]}" -morph 10 ')' )
 args+=( -layers Optimize "$OUT" )
 
 mkdir -p "$(dirname "$OUT")"

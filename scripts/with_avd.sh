@@ -6,7 +6,9 @@ usage() {
 Usage: with_avd.sh <avd name> <command> [arguments...]
 Starts the named emulator on a free port, runs the command with ANDROID_SERIAL set to it and stops
 the emulator again when the command ends. BOOT_TIMEOUT (seconds, default 300) limits how long the
-boot may take. EMULATOR_LOG names a file that receives the emulator's own output (default: discarded).
+boot may take. EMULATOR_LOG names a file that receives the emulator's own output; by default it goes
+to a file in the temporary directory, whose path and last lines are printed when a step times out or
+the emulator exits, because an emulator that dies at startup says why only there.
 EMULATOR_ARGS adds flags to the emulator command line, split on spaces, for the ones that can only
 be given at startup such as -camera-back. HIDE_ERROR_DIALOGS=1 keeps the system's crash and ANR
 dialogs off the screen while the command runs, which matters when it captures screenshots.
@@ -50,13 +52,24 @@ free_port() {
   echo "$port"
 }
 
+report_emulator_log() {
+  echo "$AVD_NAME: the emulator wrote its output to $EMULATOR_LOG" >&2
+  tail -n 10 "$EMULATOR_LOG" >&2 2>/dev/null || true
+}
+
 wait_for() {
   local description=$1
   shift
   local deadline=$((SECONDS + BOOT_TIMEOUT))
   until "$@"; do
+    if [ -n "${STARTED_PID:-}" ] && ! kill -0 "$STARTED_PID" 2>/dev/null; then
+      echo "$AVD_NAME: the emulator exited while $description" >&2
+      report_emulator_log
+      return 1
+    fi
     if [ "$SECONDS" -ge "$deadline" ]; then
       echo "$AVD_NAME: $description did not happen within ${BOOT_TIMEOUT}s" >&2
+      report_emulator_log
       return 1
     fi
     sleep 2
@@ -178,7 +191,8 @@ if [ -n "${EMULATOR_ARGS:-}" ]; then
   read -ra extra_options <<<"$EMULATOR_ARGS"
   options+=("${extra_options[@]}")
 fi
-"$EMULATOR" "${options[@]}" >"${EMULATOR_LOG:-/dev/null}" 2>&1 &
+EMULATOR_LOG="${EMULATOR_LOG:-${TMPDIR:-/tmp}/with_avd-$AVD_NAME-$port.log}"
+"$EMULATOR" "${options[@]}" >"$EMULATOR_LOG" 2>&1 &
 STARTED_PID=$!
 SERIAL="emulator-$port"
 
